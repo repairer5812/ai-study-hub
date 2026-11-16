@@ -3,7 +3,7 @@
 //   - 마크다운을 marked 로 그리고 수식은 KaTeX 로 그린다(review.js 와 같은 방식).
 //   - 개념 나무를 만들고, 다른 LLM 에 붙여 넣을 채점 프롬프트를 조립한다.
 
-import { getSubjectMeta } from "./subjects/index.js?v=d1bffc1d6d";
+import { getSubjectMeta } from "./subjects/index.js?v=0d89775a8c";
 
 export const params = new URLSearchParams(location.search);
 export const subjectId = params.get("s") || "sl";
@@ -127,7 +127,7 @@ export const sigChip = (signal) => (SIGNAL[signal] ? `<span class="ct-sig ${SIGN
 
 const PART_ORDER = ["A", "B", "C", "D"];
 export const sortQuestions = (qs) =>
-  [...qs].sort((a, b) => PART_ORDER.indexOf(a.part) - PART_ORDER.indexOf(b.part) || a.no - b.no);
+  qs.toSorted((a, b) => PART_ORDER.indexOf(a.part) - PART_ORDER.indexOf(b.part) || a.no - b.no);
 export const labelOf = (q) => `${q.part}${q.no}`;
 export const isWritten = (q) => q.type === "blank" || q.type === "calc" || q.type === "essay";
 export const TYPE_KO = { tf: "참거짓", mc: "객관식", blank: "빈칸 유도", calc: "계산", essay: "서술" };

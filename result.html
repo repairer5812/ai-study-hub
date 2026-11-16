@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-title" content="AI Study Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/base.css?v=d1bffc1d6d">
-<link rel="stylesheet" href="css/theme-bento.css?v=d1bffc1d6d">
-<link rel="stylesheet" href="css/theme-dark.css?v=d1bffc1d6d">
+<link rel="stylesheet" href="css/base.css?v=0d89775a8c">
+<link rel="stylesheet" href="css/theme-bento.css?v=0d89775a8c">
+<link rel="stylesheet" href="css/theme-dark.css?v=0d89775a8c">
 </head>
 <body>
 <div class="page">
@@ -109,19 +109,19 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script type="module" src="js/theme.js?v=d1bffc1d6d"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script type="module" src="js/theme.js?v=0d89775a8c"></script>
 <script type="module">
   import {
     getBest, saveBest,
     getWeeklyBest, saveWeeklyBest,
     getNickname, saveNickname
-  } from "./js/storage.js?v=d1bffc1d6d";
+  } from "./js/storage.js?v=0d89775a8c";
   import {
     initLeaderboard, submitScore, fetchTopRanking,
     submitWeeklyScore, fetchWeeklyTopRanking
-  } from "./js/leaderboard.js?v=d1bffc1d6d";
-  import { getSubjectMeta } from "./js/subjects/index.js?v=d1bffc1d6d";
+  } from "./js/leaderboard.js?v=0d89775a8c";
+  import { getSubjectMeta } from "./js/subjects/index.js?v=0d89775a8c";
 
   // ── 토스트 ─────────────────────────────────
   window.showToast = (msg) => {
@@ -406,7 +406,7 @@
     }
     // 주차 번호 오름차순
     weeks.sort((a, b) => parseInt(a) - parseInt(b));
-    host.innerHTML = "";
+    host.replaceChildren();
     for (const w of weeks) {
       const d = byWeek[w] || { total: 0, correct: 0 };
       const t = d.total || 0;
@@ -454,7 +454,7 @@
       tbody.innerHTML = `<tr><td colspan="5" class="muted small" style="text-align:center; padding:24px">아직 등록된 기록이 없습니다</td></tr>`;
       return;
     }
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
     entries.forEach((e, i) => {
       const tr = document.createElement("tr");
       const rank = i + 1;

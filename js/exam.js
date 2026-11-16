@@ -1,15 +1,15 @@
 // exam.js — 시험 풀이 로직 (정기고사 + 주차별 확인문제, subject-aware)
 
-import { getSubjectModule, getSubjectMeta } from "./subjects/index.js?v=d1bffc1d6d";
-import { grade, scoreSet, collectWrongIds } from "./scoring.js?v=d1bffc1d6d";
+import { getSubjectModule, getSubjectMeta } from "./subjects/index.js?v=0d89775a8c";
+import { grade, scoreSet, collectWrongIds } from "./scoring.js?v=0d89775a8c";
 import {
   saveProgress, loadProgress, clearProgress,
   getWrongList, addWrong, removeWrong,
   saveWeeklyProgress, loadWeeklyProgress, clearWeeklyProgress,
   getWeeklyWrongList, addWeeklyWrong, removeWeeklyWrong
-} from "./storage.js?v=d1bffc1d6d";
-import { recordAttempt, fetchQuestionStats } from "./leaderboard.js?v=d1bffc1d6d";
-import { GRADER_BASE } from "./config.js?v=d1bffc1d6d";
+} from "./storage.js?v=0d89775a8c";
+import { recordAttempt, fetchQuestionStats } from "./leaderboard.js?v=0d89775a8c";
+import { GRADER_BASE } from "./config.js?v=0d89775a8c";
 
 // ── 설정 ────────────────────────────────────────────────
 const params = new URLSearchParams(location.search);
@@ -307,7 +307,7 @@ function render() {
   }
 
   // 선택지 / 입력 영역
-  el.answerArea.innerHTML = "";
+  el.answerArea.replaceChildren();
   if (q.type === "multiple_choice") {
     renderChoices(q);
   } else if (q.type === "short_answer") {
@@ -321,7 +321,7 @@ function render() {
   el.nextBtn.textContent = currentIdx === questions.length - 1 ? "제출" : "다음 →";
 
   // 해설 영역: instant 모드에서 이미 확정된 문제면 해설 노출
-  el.explainArea.innerHTML = "";
+  el.explainArea.replaceChildren();
   if (mode === "instant" && lockedInstant.has(q.id)) {
     showExplain(q);
   }
@@ -439,6 +439,8 @@ function renderShortAnswer(q) {
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && mode === "instant" && !locked) {
       e.preventDefault();
+      // 한글 등 IME 조합을 확정하는 Enter는 채점하지 않는다 (229: Safari 순서 문제 대비)
+      if (e.isComposing || e.keyCode === 229) return;
       confirmShortAnswer(q);
     }
   });

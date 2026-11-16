@@ -7,8 +7,8 @@
 // 따로 둔다(retry). 처음 고른 답과 그 점수는 바뀌지 않는다.
 // "보기 늦게 보기"를 켜면 빈칸을 눌러도 보기를 바로 보이지 않고, 먼저 떠올려 보게 한다.
 
-import { esc, renderMd, typeset } from "./prep.js?v=d1bffc1d6d";
-import { validPick, cleanRetry, isRetrying, isReopened, isEditable, shownPick, blankState, notRightBlanks } from "./blank-state.js?v=d1bffc1d6d";
+import { esc, renderMd, typeset } from "./prep.js?v=0d89775a8c";
+import { validPick, cleanRetry, isRetrying, isReopened, isEditable, shownPick, blankState, notRightBlanks } from "./blank-state.js?v=0d89775a8c";
 
 const MARK = ["①", "②", "③", "④", "⑤"];
 const STATE_KO = { empty: "", picked: "고름", right: "✓ 맞음", wrong: "틀림", missed: "안 고름" };
@@ -190,7 +190,7 @@ export function attachBlanks(item, q, {
     // 넓은 화면은 오른쪽, 좁은 화면은 아래에 붙여 누른 줄과 보기를 함께 보인다.
     panel.setAttribute("data-open", active === null ? "false" : "true");
     closeBtn.hidden = active === null;
-    if (active === null) { optsBox.hidden = true; optsBox.innerHTML = ""; return; }
+    if (active === null) { optsBox.hidden = true; optsBox.replaceChildren(); return; }
     const b = byN.get(active);
     const mine = shown(b.n);
     const open = editable(b.n);
