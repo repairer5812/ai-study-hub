@@ -95,6 +95,10 @@ body {
 .sidebar {
   top: var(--hub-bar-h) !important;
   height: calc(100vh - var(--hub-bar-h)) !important;
+  height: calc(100dvh - var(--hub-bar-h)) !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
 }
 
 .mobile-bar {
@@ -140,7 +144,11 @@ section[id] {
   body {
     padding-top: 0 !important;
   }
-  .hub-scope {
+  .hub-scope,
+  .sidebar-loc,
+  .q-done-btn,
+  .resume-toast,
+  .exam-bank-meta-row {
     display: none !important;
   }
 }
@@ -178,4 +186,162 @@ body {
 
 .katex-mathml {
   display: none !important;
+}
+
+/* Sidebar current-location indicator */
+.sidebar-loc {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  margin-bottom: 0.85rem;
+  border-radius: 8px;
+  background: oklch(97% 0.015 15);
+  border: 1px solid oklch(90% 0.032 15);
+  text-decoration: none !important;
+}
+.sidebar-loc:hover {
+  border-color: #8B0029;
+}
+.sidebar-loc-kicker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8B0029;
+  margin-bottom: 0.1rem;
+}
+.sidebar-loc-text {
+  display: block;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #211B1C;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Exam bank progress and per-question completion toggles */
+.exam-bank-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.exam-bank-progress {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #8B0029;
+  background: oklch(97% 0.015 15);
+  border: 1px solid oklch(90% 0.032 15);
+  border-radius: 999px;
+  padding: 0.2rem 0.62rem;
+  font-variant-numeric: tabular-nums;
+}
+.study-body h3.q-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+.study-body h3.q-heading.is-done {
+  color: #5E5456;
+}
+.q-done-btn {
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #5E5456;
+  background: #FFFFFF;
+  border: 1px solid #D8CECE;
+  border-radius: 999px;
+  padding: 0.16rem 0.58rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.q-done-btn:hover {
+  border-color: #8B0029;
+  color: #8B0029;
+}
+.q-done-btn[aria-pressed="true"] {
+  background: #EEF7F1;
+  border-color: #9ED3B0;
+  color: #15633A;
+}
+
+/* Restore visual focus flash and floating resume toast */
+@keyframes qFocusFlash {
+  0% { background-color: rgba(139, 0, 41, 0.14); box-shadow: 0 0 0 6px rgba(139, 0, 41, 0.1); }
+  100% { background-color: transparent; box-shadow: 0 0 0 0 transparent; }
+}
+.q-focus-flash {
+  border-radius: 6px;
+  animation: qFocusFlash 1.8s ease-out;
+}
+.resume-toast {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 0.55rem 0.7rem 0.55rem 0.85rem;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid #D8CECE;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(33, 27, 28, 0.14);
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif;
+  font-size: 0.82rem;
+  color: #211B1C;
+}
+.resume-toast[hidden] {
+  display: none !important;
+}
+.resume-toast-text {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.resume-toast-btn {
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: #8B0029;
+  border: 1px solid #8B0029;
+  border-radius: 6px;
+  padding: 0.26rem 0.58rem;
+  cursor: pointer;
+}
+.resume-toast-close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: transparent;
+  color: #5E5456;
+  font-size: 1rem;
+  line-height: 1;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.resume-toast-close:hover {
+  background: #F4F0EE;
+  color: #211B1C;
+}
+@media (max-width: 640px) {
+  .resume-toast {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    justify-content: space-between;
+  }
 }
