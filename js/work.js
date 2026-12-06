@@ -1,7 +1,7 @@
 // work.js — 작업형·서술형 예상문제 1문제씩 풀이 + LLM 첨삭 채점
-import { WORK_PROBLEMS, WORK_META } from "./subjects/ds-work.js?v=0d89775a8c";
-import { renderViz } from "./viz.js?v=0d89775a8c";
-import { GRADER_BASE } from "./config.js?v=0d89775a8c";
+import { WORK_PROBLEMS, WORK_META } from "./subjects/ds-work.js?v=a00293a3b8";
+import { renderViz } from "./viz.js?v=a00293a3b8";
+import { GRADER_BASE } from "./config.js?v=a00293a3b8";
 
 const GRADER_URL = `${GRADER_BASE}/grade`;
 // 저장 키와 돌아갈 과목은 문제 묶음의 WORK_META 에서 온다(지금은 ds 하나).

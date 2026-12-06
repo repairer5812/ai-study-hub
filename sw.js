@@ -1,9 +1,9 @@
 // AI Study Hub · 서비스워커 (홈 화면 추가 / 오프라인 셸)
-const CACHE = 'ai-study-hub-v3';
+const CACHE = 'ai-study-hub-v4';
 const ASSETS = [
   './', './index.html', './subject.html', './exam.html', './review.html', './result.html',
   './map.html', './paper.html', './practice.html',
-  './css/base.css', './css/theme-bento.css', './css/theme-dark.css', './css/prep.css',
+  './css/base.css', './css/theme-bento.css', './css/theme-dark.css', './css/prep.css', './css/note-bar.css',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'
 ];
 

@@ -1,0 +1,181 @@
+/* Shared slim hub topbar for standalone single-file study notes (tm/midterm, tm/final, sec). */
+:root {
+  --hub-bar-h: 56px;
+}
+
+body {
+  padding-top: var(--hub-bar-h);
+}
+
+.hub-scope {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--hub-bar-h);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid #E8E1DF;
+  font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+}
+
+.hub-scope a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hub-brand {
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  color: #211B1C;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.hub-bar-sub {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6B6163;
+}
+
+.hub-scope nav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.hub-scope nav a {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #E8E1DF;
+  background: #F4F0EE;
+  color: #211B1C;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.hub-scope nav a:hover {
+  background: #EBE4E1;
+  border-color: #D7CECA;
+}
+
+.hub-scope nav a[aria-current="page"] {
+  background: #8B0029;
+  border-color: #8B0029;
+  color: #FFFFFF;
+}
+
+.hub-scope a:focus-visible {
+  outline: 2px solid #8B0029;
+  outline-offset: 2px;
+}
+
+/* Offset standalone note chrome cleanly below the 56px topbar */
+.progress-track {
+  top: var(--hub-bar-h) !important;
+}
+
+.sidebar {
+  top: var(--hub-bar-h) !important;
+  height: calc(100vh - var(--hub-bar-h)) !important;
+}
+
+.mobile-bar {
+  top: var(--hub-bar-h) !important;
+}
+
+h1[id],
+h2[id],
+h3[id],
+h4[id],
+section[id] {
+  scroll-margin-top: calc(var(--hub-bar-h) + 20px);
+}
+
+@media (max-width: 1024px) {
+  h1[id],
+  h2[id],
+  h3[id],
+  h4[id],
+  section[id] {
+    scroll-margin-top: calc(var(--hub-bar-h) + 64px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hub-scope {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .hub-bar-sub {
+    display: none;
+  }
+  .hub-brand {
+    font-size: 15px;
+  }
+  .hub-scope nav a {
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+}
+
+@media print {
+  body {
+    padding-top: 0 !important;
+  }
+  .hub-scope {
+    display: none !important;
+  }
+}
+
+/* Contain overflowing tables/equations within scroll boxes so page scrollWidth stays <= innerWidth */
+html,
+body {
+  overflow-x: clip !important;
+}
+
+.layout {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.main-wrap,
+.content-col,
+.study-body {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.table-wrap,
+.math-display,
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.study-body .katex {
+  max-width: 100%;
+}
+
+.katex-mathml {
+  display: none !important;
+}

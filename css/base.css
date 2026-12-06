@@ -228,6 +228,8 @@ ul, ol { list-style: none; }
 .set-card .muted { word-break: keep-all; }
 .set-grid > .set-card.is-wide { flex-basis: 240px; max-width: 280px; }
 .set-card.is-wide .set-title { font-size: 20px; }
+.set-grid > .set-card.is-scope { flex: 1 1 220px; max-width: 248px; }
+.set-card.is-scope .set-title { font-size: 20px; line-height: 1.3; }
 .set-card .set-meta {
   font-size: 14px;
   color: var(--c-text);
@@ -675,6 +677,7 @@ details.explain-toggle[open] summary::before { transform: rotate(90deg); }
 @media (max-width: 420px) {
   .set-grid { gap: 10px; }
   .set-grid > .set-card { flex: 0 0 100%; max-width: 280px; }
+  .set-grid > .set-card.is-scope { flex: 0 0 100%; max-width: 100%; }
   .set-card { min-height: 130px; padding: 18px 16px; }
   .set-card .set-title { font-size: 22px; }
 }

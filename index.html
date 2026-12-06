@@ -17,9 +17,9 @@
 <meta name="apple-mobile-web-app-title" content="AI Study Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/base.css?v=0d89775a8c">
-<link rel="stylesheet" href="css/theme-bento.css?v=0d89775a8c">
-<link rel="stylesheet" href="css/theme-dark.css?v=0d89775a8c">
+<link rel="stylesheet" href="css/base.css?v=a00293a3b8">
+<link rel="stylesheet" href="css/theme-bento.css?v=a00293a3b8">
+<link rel="stylesheet" href="css/theme-dark.css?v=a00293a3b8">
 <style>
   /* ── 홈 히어로 (좌측 정렬, 절제) ── */
   .home-hero { padding:48px 0 8px; max-width:640px; }
@@ -119,9 +119,9 @@
 
 </div>
 
-<script type="module" src="js/theme.js?v=0d89775a8c"></script>
+<script type="module" src="js/theme.js?v=a00293a3b8"></script>
 <script type="module">
-  import { getAllSubjectMetas } from "./js/subjects/index.js?v=c7e1tm01";
+  import { getAllSubjectMetas } from "./js/subjects/index.js?v=a00293a3b8";
 
   const grid = document.getElementById("hub-grid");
   const metas = getAllSubjectMetas();
@@ -132,15 +132,24 @@
     const hasMap = !m.noteIndex.length && m.prep && m.prep.map;
     const mid = scopes.find((s) => s.exam !== "final");
     const fin = scopes.find((s) => s.exam === "final");
-    const reviewHref = scopes.length
-      ? (mid || scopes[0]).href
-      : m.noteIndex.length ? `review.html?s=${m.id}` : hasMap ? `map.html?s=${m.id}` : "#";
-    const examHref = scopes.length
-      ? (fin || scopes[scopes.length - 1]).href
-      : m.hasExam ? `subject.html?s=${m.id}` : "#";
-    const cardHref = scopes.length ? `subject.html?s=${m.id}` : reviewHref;
-    const reviewLabel = scopes.length ? (mid || scopes[0]).title : (hasMap ? "🌳 개념 지도" : "📖 복습");
-    const examLabel = scopes.length ? (fin || scopes[scopes.length - 1]).title : "📝 모의고사";
+    const customBtns = m.hubButtons;
+    const reviewHref = customBtns
+      ? customBtns.left.href
+      : scopes.length
+        ? (mid || scopes[0]).href
+        : m.noteIndex.length ? `review.html?s=${m.id}` : hasMap ? `map.html?s=${m.id}` : "#";
+    const examHref = customBtns
+      ? customBtns.right.href
+      : scopes.length
+        ? (fin || scopes[scopes.length - 1]).href
+        : m.hasExam ? `subject.html?s=${m.id}` : "#";
+    const cardHref = (customBtns || scopes.length) ? `subject.html?s=${m.id}` : reviewHref;
+    const reviewLabel = customBtns
+      ? customBtns.left.label
+      : scopes.length ? (mid || scopes[0]).title : (hasMap ? "🌳 개념 지도" : "📖 복습");
+    const examLabel = customBtns
+      ? customBtns.right.label
+      : scopes.length ? (fin || scopes[scopes.length - 1]).title : "📝 모의고사";
     const examClass = (m.hasExam || scopes.length) ? "primary" : "primary disabled";
     const reviewClass = (m.noteIndex.length || hasMap || scopes.length) ? "ghost" : "ghost disabled";
     const wipText = locked ? "자료 준비중" : ((m.hasExam || scopes.length) ? "" : "시험 준비중");

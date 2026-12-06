@@ -1,6 +1,6 @@
 // subject.js — 과목 랜딩 페이지 (복습/시험 분기 + 세트 그리드 + 주차별 확인문제)
-import { getSubjectMeta } from "./subjects/index.js?v=c7e1tm01";
-import { getBest, getWeeklyBest } from "./storage.js?v=0d89775a8c";
+import { getSubjectMeta } from "./subjects/index.js?v=a00293a3b8";
+import { getBest, getWeeklyBest } from "./storage.js?v=a00293a3b8";
 
 const params = new URLSearchParams(location.search);
 const subjectId = params.get("s") || "ml";
@@ -26,7 +26,7 @@ document.getElementById("link-review").href = `review.html?s=${subjectId}`;
 
 function scopeCard(s) {
   return `
-    <a class="set-card${(s.title || "").length > 10 ? " is-wide" : ""}" href="${s.href}" aria-label="${s.title} 열기">
+    <a class="set-card is-scope" href="${s.href}" aria-label="${s.title} 열기">
       <div class="set-num">${s.label}</div>
       <div class="set-title">${s.title}</div>
       <div class="muted small">${s.desc || ""}</div>
@@ -34,14 +34,14 @@ function scopeCard(s) {
     </a>`;
 }
 
-// 텍스트마이닝처럼 중간/기말 노트만 고르는 과목. 기계학습 정기고사와 같은 카드 묶음이다.
+// 텍스트마이닝·AI 보안기술처럼 범위별 통합 노트를 고르는 과목. 기계학습 정기고사와 같은 4열 카드 묶음이다.
 if (Array.isArray(meta.scopes) && meta.scopes.length) {
   const section = document.getElementById("exam-section");
   section.style.display = "";
   const mode = document.getElementById("mode-selector");
   if (mode) mode.style.display = "none";
-  section.querySelector("h2").textContent = "중간고사 / 기말고사";
-  section.querySelector(".muted").textContent = "중간고사와 기말고사 노트를 따로 엽니다.";
+  section.querySelector("h2").textContent = meta.scopeHeading || "중간고사 / 기말고사";
+  section.querySelector(".muted").textContent = meta.scopeDesc || "중간고사와 기말고사 노트를 범위별로 엽니다.";
   const mid = meta.scopes.filter((s) => s.exam !== "final");
   const fin = meta.scopes.filter((s) => s.exam === "final");
   const grp = (label, list) =>
@@ -49,7 +49,7 @@ if (Array.isArray(meta.scopes) && meta.scopes.length) {
     + list.map(scopeCard).join("");
   const grid = document.getElementById("set-grid");
   grid.innerHTML = (mid.length && fin.length)
-    ? grp("🟦 중간고사", mid) + grp("🟥 기말고사", fin)
+    ? grp(meta.scopeGroups?.mid || "🟦 중간고사", mid) + grp(meta.scopeGroups?.fin || "🟥 기말고사", fin)
     : meta.scopes.map(scopeCard).join("");
   const reviewWrap = document.getElementById("link-review").parentElement;
   if (reviewWrap) reviewWrap.style.display = "none";
@@ -84,10 +84,7 @@ if (meta.prep) {
   })).join("");
   document.getElementById("prep-section").style.display = "";
   const review = document.getElementById("link-review");
-  if (meta.prep.map && !meta.noteIndex.length) {
-    review.href = `map.html?s=${subjectId}`;
-    review.textContent = "개념 지도";
-  } else if (!meta.noteIndex.length) {
+  if (!meta.noteIndex.length) {
     const wrap = review.parentElement;
     if (wrap) wrap.style.display = "none";
   }
