@@ -223,7 +223,11 @@ ul, ol { list-style: none; }
   color: var(--c-heading);
   margin: 6px 0 12px;
   letter-spacing: -0.5px;
+  word-break: keep-all;
 }
+.set-card .muted { word-break: keep-all; }
+.set-grid > .set-card.is-wide { flex-basis: 240px; max-width: 280px; }
+.set-card.is-wide .set-title { font-size: 20px; }
 .set-card .set-meta {
   font-size: 14px;
   color: var(--c-text);

@@ -1,5 +1,5 @@
 // AI Study Hub · 서비스워커 (홈 화면 추가 / 오프라인 셸)
-const CACHE = 'ai-study-hub-v2';
+const CACHE = 'ai-study-hub-v3';
 const ASSETS = [
   './', './index.html', './subject.html', './exam.html', './review.html', './result.html',
   './map.html', './paper.html', './practice.html',

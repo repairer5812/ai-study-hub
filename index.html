@@ -121,21 +121,31 @@
 
 <script type="module" src="js/theme.js?v=0d89775a8c"></script>
 <script type="module">
-  import { getAllSubjectMetas } from "./js/subjects/index.js?v=0d89775a8c";
+  import { getAllSubjectMetas } from "./js/subjects/index.js?v=c7e1tm01";
 
   const grid = document.getElementById("hub-grid");
   const metas = getAllSubjectMetas();
 
   grid.innerHTML = metas.map(m => {
     const locked = !m.available;
-    const examHref = m.hasExam ? `subject.html?s=${m.id}` : "#";
+    const scopes = Array.isArray(m.scopes) ? m.scopes : [];
     const hasMap = !m.noteIndex.length && m.prep && m.prep.map;
-    const reviewHref = m.noteIndex.length ? `review.html?s=${m.id}` : hasMap ? `map.html?s=${m.id}` : "#";
-    const examClass = m.hasExam ? "primary" : "primary disabled";
-    const reviewClass = m.noteIndex.length || hasMap ? "ghost" : "ghost disabled";
-    const wipText = locked ? "자료 준비중" : (m.hasExam ? "" : "시험 준비중");
+    const mid = scopes.find((s) => s.exam !== "final");
+    const fin = scopes.find((s) => s.exam === "final");
+    const reviewHref = scopes.length
+      ? (mid || scopes[0]).href
+      : m.noteIndex.length ? `review.html?s=${m.id}` : hasMap ? `map.html?s=${m.id}` : "#";
+    const examHref = scopes.length
+      ? (fin || scopes[scopes.length - 1]).href
+      : m.hasExam ? `subject.html?s=${m.id}` : "#";
+    const cardHref = scopes.length ? `subject.html?s=${m.id}` : reviewHref;
+    const reviewLabel = scopes.length ? (mid || scopes[0]).title : (hasMap ? "🌳 개념 지도" : "📖 복습");
+    const examLabel = scopes.length ? (fin || scopes[scopes.length - 1]).title : "📝 모의고사";
+    const examClass = (m.hasExam || scopes.length) ? "primary" : "primary disabled";
+    const reviewClass = (m.noteIndex.length || hasMap || scopes.length) ? "ghost" : "ghost disabled";
+    const wipText = locked ? "자료 준비중" : ((m.hasExam || scopes.length) ? "" : "시험 준비중");
     return `
-      <div class="hub-card ${locked ? "locked" : ""}" data-review="${reviewHref}" role="group" aria-label="${m.title}">
+      <div class="hub-card ${locked ? "locked" : ""}" data-review="${cardHref}" role="group" aria-label="${m.title}">
         ${wipText ? `<span class="badge-wip">${wipText}</span>` : ""}
         <div class="card-head">
           <span class="emoji" aria-hidden="true">${m.emoji}</span>
@@ -143,30 +153,11 @@
         </div>
         <div class="sub">${m.subtitle}</div>
         <div class="actions">
-          <a class="${reviewClass}" href="${reviewHref}">${hasMap ? "🌳 개념 지도" : "📖 복습"}</a>
-          <a class="${examClass}" href="${examHref}">📝 모의고사</a>
+          <a class="${reviewClass}" href="${reviewHref}">${reviewLabel}</a>
+          <a class="${examClass}" href="${examHref}">${examLabel}</a>
         </div>
       </div>`;
   }).join("");
-
-  // 별도로 운영하는 텍스트마이닝 자료를 이번 학기 과목 옆에 연결한다.
-  const textMiningCard = `
-    <div class="hub-card" data-review="https://kc-text-mining-midterm.vercel.app/" role="group" aria-label="텍스트마이닝">
-      <div class="card-head">
-        <span class="emoji" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 2.5h9l4.5 4.5v4M14 2.5V7h4.5M5 2.5v19h7"/><path d="M8 11h6M8 15h3"/><circle cx="16.5" cy="16.5" r="3.5"/><path d="m19 19 2.5 2.5"/></svg>
-        </span>
-        <div class="title">텍스트마이닝</div>
-      </div>
-      <div class="sub">1~8강 · 객관식·OX 즉시 해설 · 최종 모의고사 40문항 · 서술형 모범답안 10문항</div>
-      <div class="actions">
-        <a class="ghost" href="https://kc-text-mining-midterm.vercel.app/" aria-label="텍스트마이닝 핵심 정리와 연습문제 열기">핵심 정리·연습</a>
-        <a class="primary" href="https://kc-text-mining-midterm.vercel.app/#final-exam" aria-label="텍스트마이닝 최종 모의고사 40문항 열기">최종 모의고사</a>
-      </div>
-    </div>`;
-  const firstSubject = grid.querySelector('.hub-card');
-  if (firstSubject) firstSubject.insertAdjacentHTML('afterend', textMiningCard);
-  else grid.insertAdjacentHTML('beforeend', textMiningCard);
 
   // 카드 본체(버튼 외 영역) 클릭 시 복습으로 이동
   grid.querySelectorAll(".hub-card").forEach(card => {

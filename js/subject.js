@@ -1,5 +1,5 @@
 // subject.js — 과목 랜딩 페이지 (복습/시험 분기 + 세트 그리드 + 주차별 확인문제)
-import { getSubjectMeta } from "./subjects/index.js?v=0d89775a8c";
+import { getSubjectMeta } from "./subjects/index.js?v=c7e1tm01";
 import { getBest, getWeeklyBest } from "./storage.js?v=0d89775a8c";
 
 const params = new URLSearchParams(location.search);
@@ -15,40 +15,80 @@ try {
 
 // ── 헤더 채우기 ───────────────────────────────────────
 document.getElementById("crumb").textContent = `← 홈 / ${meta.title}`;
-document.getElementById("hero-badge").textContent = `${meta.emoji} ${meta.title.toUpperCase()}`;
+document.getElementById("hero-badge").textContent = meta.emoji.includes("<")
+  ? meta.title
+  : `${meta.emoji} ${meta.title.toUpperCase()}`;
 document.getElementById("hero-title").textContent = meta.title;
 document.getElementById("hero-sub").textContent = meta.subtitle;
 document.title = `${meta.title} · AI Study Hub`;
 
 document.getElementById("link-review").href = `review.html?s=${subjectId}`;
 
-// 시험 준비 화면(개념 지도, 화면에서 푸는 모의시험, 주제별 문제)이 있는 과목
+function scopeCard(s) {
+  return `
+    <a class="set-card${(s.title || "").length > 10 ? " is-wide" : ""}" href="${s.href}" aria-label="${s.title} 열기">
+      <div class="set-num">${s.label}</div>
+      <div class="set-title">${s.title}</div>
+      <div class="muted small">${s.desc || ""}</div>
+      <div class="set-meta"><span class="set-best unplayed">${s.meta || "열기"}</span></div>
+    </a>`;
+}
+
+// 텍스트마이닝처럼 중간/기말 노트만 고르는 과목. 기계학습 정기고사와 같은 카드 묶음이다.
+if (Array.isArray(meta.scopes) && meta.scopes.length) {
+  const section = document.getElementById("exam-section");
+  section.style.display = "";
+  const mode = document.getElementById("mode-selector");
+  if (mode) mode.style.display = "none";
+  section.querySelector("h2").textContent = "중간고사 / 기말고사";
+  section.querySelector(".muted").textContent = "중간고사와 기말고사 노트를 따로 엽니다.";
+  const mid = meta.scopes.filter((s) => s.exam !== "final");
+  const fin = meta.scopes.filter((s) => s.exam === "final");
+  const grp = (label, list) =>
+    `<div class="exam-group" style="grid-column:1/-1; flex-basis:100%; width:100%; margin:10px 0 2px; font-weight:800; font-size:15px;">${label}</div>`
+    + list.map(scopeCard).join("");
+  const grid = document.getElementById("set-grid");
+  grid.innerHTML = (mid.length && fin.length)
+    ? grp("🟦 중간고사", mid) + grp("🟥 기말고사", fin)
+    : meta.scopes.map(scopeCard).join("");
+  const reviewWrap = document.getElementById("link-review").parentElement;
+  if (reviewWrap) reviewWrap.style.display = "none";
+  const rankWrap = document.getElementById("link-ranking").parentElement;
+  if (rankWrap) rankWrap.style.display = "none";
+}
+
+// 시험 준비 화면(개념 지도, 화면에서 푸는 모의시험, 주제별 문제)이 있는 과목.
+// 목록 대신 기계학습 정기고사와 같은 카드를 쓴다.
 if (meta.prep) {
   const rows = [];
   if (meta.prep.map) rows.push({
-    href: `map.html?s=${subjectId}`, name: "개념 지도",
+    href: `map.html?s=${subjectId}`, label: "지도", name: "개념 지도",
     desc: "슬라이드 순서가 아니라 한 줄기에서 가지 치는 순서로 개념을 다시 세웁니다. 개념마다 확인 질문이 있습니다.",
+    meta: "복습",
   });
   (meta.prep.exams || []).forEach((e) => rows.push({
-    href: `paper.html?s=${subjectId}&set=${e.set}`, name: e.title,
+    href: `paper.html?s=${subjectId}&set=${e.set}`, label: "시험", name: e.title,
     desc: e.desc || "T/F, 객관식, 빈칸은 화면에서 선택하고 종료하면 자동 채점합니다. 계산과 서술은 별도로 풀고 채점합니다.",
     meta: `${e.minutes}분, ${e.points}점`,
   }));
   if (meta.prep.practice) rows.push({
-    href: `practice.html?s=${subjectId}`, name: "주제별 문제",
+    href: `practice.html?s=${subjectId}`, label: "연습", name: "주제별 문제",
     desc: "약한 가지만 골라 풉니다. 형식별로 걸러 볼 수 있습니다.",
+    meta: "연습",
   });
-  (meta.prep.links || []).forEach((l) => rows.push({ href: l.url, name: l.name, desc: l.desc, meta: l.meta }));
-  document.getElementById("prep-list").innerHTML = rows.map((r) => `
-    <li><a href="${r.href}">
-      <strong>${r.name}</strong>
-      <span class="prep-desc">${r.desc}</span>
-      <span class="prep-meta">${r.meta || ""}</span>
-    </a></li>`).join("");
+  (meta.prep.links || []).forEach((l) => rows.push({
+    href: l.url, label: "노트", name: l.name, desc: l.desc, meta: l.meta || "노트",
+  }));
+  document.getElementById("prep-list").innerHTML = rows.map((r) => scopeCard({
+    href: r.href, label: r.label, title: r.name, desc: r.desc, meta: r.meta,
+  })).join("");
   document.getElementById("prep-section").style.display = "";
-  // 주차별 복습 노트가 없는 과목은 복습 버튼을 감춘다(개념 지도가 아래 목록에 있다).
-  if (!meta.noteIndex.length) {
-    const wrap = document.getElementById("link-review").parentElement;
+  const review = document.getElementById("link-review");
+  if (meta.prep.map && !meta.noteIndex.length) {
+    review.href = `map.html?s=${subjectId}`;
+    review.textContent = "개념 지도";
+  } else if (!meta.noteIndex.length) {
+    const wrap = review.parentElement;
     if (wrap) wrap.style.display = "none";
   }
 }
@@ -66,8 +106,10 @@ const hasRegularExam = meta.hasExam && meta.sets && meta.sets.length;
 const hasWeeklyExam = Array.isArray(meta.weeklyExams) && meta.weeklyExams.length > 0;
 
 if (!hasRegularExam && !hasWeeklyExam) {
-  // 시험 준비 화면이 따로 있는 과목에는 "준비 중" 안내를 띄우지 않는다.
-  if (!meta.prep) document.getElementById("no-exam-section").style.display = "block";
+  // 시험 준비 화면이나 중간/기말 노트가 있는 과목에는 "준비 중" 안내를 띄우지 않는다.
+  if (!meta.prep && !(Array.isArray(meta.scopes) && meta.scopes.length)) {
+    document.getElementById("no-exam-section").style.display = "block";
+  }
 } else {
   if (hasRegularExam) {
     document.getElementById("exam-section").style.display = "";

@@ -10,9 +10,11 @@ import * as dlModule from "./dl.js?v=0d89775a8c";
 import * as dsModule from "./ds.js?v=0d89775a8c";
 import * as secModule from "./sec.js?v=0d89775a8c";
 import * as slModule from "./sl.js?v=0d89775a8c";
+import * as tmModule from "./tm.js?v=c7e1tm01";
 
 const REGISTRY = {
   sl:  slModule,
+  tm:  tmModule,
   ml:  mlModule,
   dl:  dlModule,
   ds:  dsModule,
