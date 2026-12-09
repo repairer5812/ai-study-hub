@@ -21,7 +21,7 @@ export const META = {
   weekCount: 0,
   noteIndex: [],     // 주차별 복습 노트 대신 개념 지도를 쓴다
   prep: {
-    version: "7515b59784",
+    version: "179f09151c",
     map: true,
     practice: true,
     // 없앤 회차의 옛 링크는 남은 회차로 넘긴다.
@@ -31,6 +31,18 @@ export const META = {
     ],
     // 다른 곳에 있는 복습 자료. 시험 준비 목록 끝에 붙는다.
     links: [
+      {
+        name: "중간고사 범위 통합 노트 (00~04강)",
+        desc: "강의 장표와 녹음 전사를 강의 순서대로 엮은 노트입니다. 강의별 핵심 암기와 예상 문제 35개가 있습니다.",
+        meta: "노트",
+        url: "https://repairer5812.github.io/ai-study-hub/sl/midterm/",
+      },
+      {
+        name: "기말고사 대비 통합 노트 (05~08강)",
+        desc: "05~08강 노트와 예상 문제 27개, 60분 모의고사 1회분이 있습니다.",
+        meta: "노트",
+        url: "https://repairer5812.github.io/ai-study-hub/sl/final/",
+      },
       {
         name: "Preliminaries 복습노트",
         desc: "Topic 1의 확률, 선형대수, projection, 미분을 복습 순서대로 다시 묶은 노트입니다. 손으로 푸는 문제가 있습니다.",

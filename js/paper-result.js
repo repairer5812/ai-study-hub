@@ -1,7 +1,7 @@
 // paper-result.js: 모의시험 결과. 문항별 득점, 파트별 합계, 약한 가지, 빈칸이 틀린 문항, 걸린 시간, 지난 결과 줄.
-import { esc, isWritten, labelOf } from "./prep.js?v=7515b59784";
-import { scoreBlanks } from "./blanks.js?v=7515b59784";
-import { elapsedMs, span } from "./paper-timer.js?v=7515b59784";
+import { esc, isWritten, labelOf } from "./prep.js?v=179f09151c";
+import { scoreBlanks } from "./blanks.js?v=179f09151c";
+import { elapsedMs, span } from "./paper-timer.js?v=179f09151c";
 
 export const num = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
