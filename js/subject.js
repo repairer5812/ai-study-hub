@@ -1,6 +1,6 @@
 // subject.js — 과목 랜딩 페이지 (복습/시험 분기 + 세트 그리드 + 주차별 확인문제)
-import { getSubjectMeta } from "./subjects/index.js?v=c369ce35c7";
-import { getBest, getWeeklyBest } from "./storage.js?v=c369ce35c7";
+import { getSubjectMeta } from "./subjects/index.js?v=e931c81f13";
+import { getBest, getWeeklyBest } from "./storage.js?v=e931c81f13";
 
 const params = new URLSearchParams(location.search);
 const subjectId = params.get("s") || "ml";
@@ -59,7 +59,8 @@ if (Array.isArray(meta.scopes) && meta.scopes.length) {
 
 // 시험 준비 화면(개념 지도, 화면에서 푸는 모의시험, 주제별 문제)이 있는 과목.
 // 목록 대신 기계학습 정기고사와 같은 카드를 쓴다.
-if (meta.prep) {
+// prep.hideList 가 있으면 이 목록 대신 위 scopes 카드로 연다(통계적학습개론).
+if (meta.prep && !meta.prep.hideList) {
   const rows = [];
   if (meta.prep.map) rows.push({
     href: `map.html?s=${subjectId}`, label: "지도", name: "개념 지도",

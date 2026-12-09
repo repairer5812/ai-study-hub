@@ -1,17 +1,20 @@
 // subjects/sl.js — 통계적학습개론 (2026-2학기)
 //
-// 다른 과목과 달리 정기고사 엔진(exam.html)을 쓰지 않는다. 실제 시험이 종이로 보는 필기시험이고
-// 유도를 빈칸으로 채우는 형식이라, 시험 준비 화면 세 가지를 따로 둔다.
-//   map.html       개념 지도 (한 줄기에서 가지 치는 나무)
+// 텍스트마이닝(tm.js)처럼 중간(00~04강)과 기말(05~08강) 통합 노트를 범위별로 연다.
+// 허브 카드의 두 버튼은 hubButtons, 과목 화면의 카드는 scopes 가 정한다.
+//
+// 중간고사 때 만든 시험 준비 화면 세 가지는 중간고사 묶음의 카드로 남긴다.
+//   map.html       개념 지도 (00~04강 개념만 있다)
 //   paper.html     화면에서 선택하는 모의시험 (자동 채점, 계산과 서술은 자기 채점)
 //   practice.html  주제별 문제
-// 내용은 notes/sl/_prep/ 의 마크다운이 원본이고, `node tools/build-prep.mjs sl` 이 notes/sl/prep.json 으로 묶는다.
+// 세 화면의 내용은 notes/sl/_prep/ 의 마크다운이 원본이고, `node tools/build-prep.mjs sl` 이 notes/sl/prep.json 으로 묶는다.
 // prep.version 은 손으로 고치지 않는다. 묶을 때 tools/build-prep.mjs 가 내용 해시로 채운다(모든 화면의 ?v= 와 같은 값).
+// prep.hideList 가 true 면 과목 화면에 시험 준비 목록을 따로 그리지 않는다(위 scopes 카드로 연다).
 
 export const META = {
   id: "sl",
   title: "통계적학습개론",
-  subtitle: "모의시험 1회 · 90분 · 과제와 출제 핵심 14문항",
+  subtitle: "중간 00~04강, 기말 05~08강",
   emoji: "📈",
   color: "#8b1538",
   available: true,
@@ -19,36 +22,116 @@ export const META = {
   examType: null,
   sets: [],          // 정기고사 엔진용 세트 없음
   weekCount: 0,
-  noteIndex: [],     // 주차별 복습 노트 대신 개념 지도를 쓴다
+  noteIndex: [],
+  hubButtons: {
+    left: { label: "중간고사", href: "sl/midterm/" },
+    right: { label: "기말고사", href: "sl/final/" },
+  },
+  scopeHeading: "중간고사 / 기말고사",
+  scopeDesc: "중간(00~04강)과 기말(05~08강) 통합 노트를 범위별로 엽니다.",
+  scopeGroups: {
+    mid: "🟦 중간고사 (00~04강)",
+    fin: "🟥 기말고사 (05~08강)",
+  },
+  scopes: [
+    {
+      exam: "midterm",
+      label: "00~04강",
+      title: "중간 통합 노트",
+      desc: "강의 장표와 녹음 전사를 강의 순서대로 엮은 노트, 강의별 핵심 암기",
+      href: "sl/midterm/",
+      meta: "00~04강",
+    },
+    {
+      exam: "midterm",
+      label: "예상문제",
+      title: "예상 문제 모아보기",
+      desc: "01~04강 강의별 예상 문제를 한곳에 모았습니다",
+      href: "sl/midterm/#exam-all",
+      meta: "35문항",
+    },
+    {
+      exam: "midterm",
+      label: "유도",
+      title: "유도 뼈대 모아보기",
+      desc: "경험적 리스크, MLE와 MAP, 정규방정식, 로지스틱 그래디언트 유도",
+      href: "sl/midterm/#ap-유도-뼈대-모아보기",
+      meta: "유도",
+    },
+    {
+      exam: "midterm",
+      label: "지도",
+      title: "개념 지도",
+      desc: "00~04강 개념을 한 줄기에서 가지 치는 순서로 다시 세웁니다. 개념마다 확인 질문이 있습니다",
+      href: "map.html?s=sl",
+      meta: "56개념",
+    },
+    {
+      exam: "midterm",
+      label: "시험",
+      title: "모의시험: 필수 핵심",
+      desc: "과제 1, 2와 출제 예고, 강조 내용을 모은 14문항. 선택형은 자동 채점",
+      href: "paper.html?s=sl&set=midterm-1",
+      meta: "90분, 100점",
+    },
+    {
+      exam: "midterm",
+      label: "연습",
+      title: "주제별 문제",
+      desc: "약한 가지만 골라 풉니다. 형식별로 걸러 볼 수 있습니다",
+      href: "practice.html?s=sl",
+      meta: "연습",
+    },
+    {
+      exam: "midterm",
+      label: "기초",
+      title: "Preliminaries 복습노트",
+      desc: "Topic 1의 확률, 선형대수, projection, 미분을 복습 순서대로 묶은 노트",
+      href: "https://repairer5812.github.io/공부/stat-learning/preliminaries/",
+      meta: "노트",
+    },
+    {
+      exam: "final",
+      label: "05~08강",
+      title: "기말 통합 노트",
+      desc: "분류 성능 평가, 편향과 분산, 생존 분석, 생성 모델",
+      href: "sl/final/",
+      meta: "05~08강",
+    },
+    {
+      exam: "final",
+      label: "모의고사",
+      title: "기말 모의고사",
+      desc: "05~08강 범위 5문항 모의고사",
+      href: "sl/final/#mock-top",
+      meta: "60분, 100점",
+    },
+    {
+      exam: "final",
+      label: "예상문제",
+      title: "예상 문제 모아보기",
+      desc: "05~08강 강의별 예상 문제를 한곳에 모았습니다",
+      href: "sl/final/#exam-all",
+      meta: "27문항",
+    },
+    {
+      exam: "final",
+      label: "유도",
+      title: "유도 뼈대 모아보기",
+      desc: "AUROC 순위 해석, 편향과 분산 분해, 검열 자료의 우도, 지수 회귀",
+      href: "sl/final/#ap-유도-뼈대-모아보기",
+      meta: "유도",
+    },
+  ],
   prep: {
-    version: "c369ce35c7",
+    version: "e931c81f13",
     map: true,
     practice: true,
+    hideList: true,
     // 없앤 회차의 옛 링크는 남은 회차로 넘긴다.
     retiredSets: { "midterm-2": "midterm-1", "midterm-3": "midterm-1" },
     exams: [
       { set: "midterm-1", title: "모의시험: 필수 핵심", minutes: 90, points: 100, desc: "시험에 포함되는 과제 1·2와 출제 예고·강조 내용을 모은 14문항입니다. 90분·100점입니다." },
-    ],
-    // 다른 곳에 있는 복습 자료. 시험 준비 목록 끝에 붙는다.
-    links: [
-      {
-        name: "중간고사 범위 통합 노트 (00~04강)",
-        desc: "강의 장표와 녹음 전사를 강의 순서대로 엮은 노트입니다. 강의별 핵심 암기와 예상 문제 35개가 있습니다.",
-        meta: "노트",
-        url: "https://repairer5812.github.io/ai-study-hub/sl/midterm/",
-      },
-      {
-        name: "기말고사 대비 통합 노트 (05~08강)",
-        desc: "05~08강 노트와 예상 문제 27개, 60분 모의고사 1회분이 있습니다.",
-        meta: "노트",
-        url: "https://repairer5812.github.io/ai-study-hub/sl/final/",
-      },
-      {
-        name: "Preliminaries 복습노트",
-        desc: "Topic 1의 확률, 선형대수, projection, 미분을 복습 순서대로 다시 묶은 노트입니다. 손으로 푸는 문제가 있습니다.",
-        meta: "노트",
-        url: "https://repairer5812.github.io/공부/stat-learning/preliminaries/",
-      },
     ],
   },
 };
