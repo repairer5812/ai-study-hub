@@ -163,8 +163,14 @@ async function gradeNow() {
     });
     if (!resp.ok) {
       let msg = `채점 서버 오류 (${resp.status})`;
-      if (resp.status === 429) msg = "요청이 많습니다. 1분 후 다시 시도해 주세요.";
-      else if (resp.status === 403) msg = "허용되지 않은 접근입니다.";
+      if (resp.status === 429) {
+        let serverError = "";
+        try {
+          const data = await resp.json();
+          if (data && typeof data.error === "string" && data.error) serverError = data.error;
+        } catch { /* 본문이 JSON이 아니면 아래 기본 문구 */ }
+        msg = serverError || "요청이 많습니다. 1분 후 다시 시도해 주세요.";
+      } else if (resp.status === 403) msg = "허용되지 않은 접근입니다.";
       else if (resp.status === 502) msg = "LLM 연결 실패(터널 점검 필요). 잠시 후 다시 시도해 주세요.";
       results[p.id] = { error: msg };
     } else {

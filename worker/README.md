@@ -1,93 +1,34 @@
 # ai-study-grader
 
-서술형 답안을 LLM으로 채점하는 Cloudflare Worker.
+답안을 집 PC의 Bonsai(로컬 LLM)로 채점하는 Cloudflare Worker.
 
-## 🚀 배포 절차 (처음 한 번만)
+`POST /grade`(작업형, `js/work.js`)와 `POST /grade-text`(서술형, `js/exam.js`)를 받는다. Origin 허용 목록, IP당 분당 횟수, 본문 크기를 본 뒤, 같은 IP를 한국 시간 하루 20번까지 세고 터널의 Ollama `/api/chat`으로 Bonsai에 넘긴다. 모델이 만든 글은 A4 5장(한글 1,800자 × 5 = 9,000자)을 넘기면 뒤에서 잘라 돌려준다.
 
-**1. 이 폴더로 이동**
+## 비밀값
 
-ai-study-hub 저장소(`repairer5812/ai-study-hub`)의 `worker/` 폴더다.
-
-데스크탑 (Linux):
-```bash
-cd ~/dev/ai-study-hub/worker
-```
-
-> 위치 변경 이력: 2026-04 PARA 정리로 `1. 단기 프로젝트/AI_Study/`에서 `2. 계속관리/[개인]_25_AI대학원/worker`로, 2026-10-24에 이 저장소의 `worker/`로 옮겼다. 화면이 부르는 워커 주소는 저장소의 `js/config.js` 에 있다.
-
-**2. Secret 3개 주입** — 터미널에서 한 줄씩 실행, 프롬프트에 값 붙여넣기
+값은 저장소에 적지 않는다. 배포 환경에는 아래 두 개만 넣는다.
 
 ```bash
-wrangler secret put LLM_PROVIDER
-# 입력값: upstage
-
-wrangler secret put LLM_MODEL
-# 입력값: solar-mini
-# (더 비싸고 똑똑한 solar-pro2 도 가능)
-
-wrangler secret put LLM_API_KEY
-# 입력값: up_v63J... (Upstage Console에서 받은 키 전체)
+wrangler secret put OLLAMA_URL
+wrangler secret put LLM_PROXY_TOKEN
 ```
 
-**3. 배포**
-```bash
-wrangler deploy
-```
+`OLLAMA_MODEL`, `DAILY_LIMIT`, `ALLOWED_ORIGINS`는 `wrangler.toml`의 `[vars]`에 있다. 하루 한도는 Durable Object `DailyQuota`가 한국 시간 0시 기준으로 센다.
 
-배포 성공 시 `https://ai-study-grader.<your-subdomain>.workers.dev` URL 출력됨. 이걸 프론트엔드에서 호출.
+## 확인
 
----
-
-## 🧪 배포 후 동작 확인
-
-**헬스체크** (브라우저에서 바로 열기):
-```
-https://ai-study-grader.<your-subdomain>.workers.dev/health
-```
-→ `{"ok":true,"provider":"upstage"}` 뜨면 성공.
-
-**채점 테스트** (터미널):
-```bash
-curl -X POST https://ai-study-grader.<your-subdomain>.workers.dev/grade-text \
-  -H "Content-Type: application/json" \
-  -H "Origin: https://repairer5812.github.io" \
-  -d '{
-    "question": "오버피팅을 설명하시오",
-    "correctAnswer": "학습 데이터에 과하게 적합되어 새 데이터 일반화가 떨어지는 현상",
-    "userAnswer": "훈련 데이터는 잘 맞지만 테스트 데이터에서 성능이 나쁜 것"
-  }'
-```
-
----
-
-## 🔄 Secret 변경 (키 교체·Provider 변경)
+워커 시험 (인터넷에 나가지 않음):
 
 ```bash
-wrangler secret put LLM_API_KEY      # 새 키 덮어쓰기
-wrangler deploy                       # 재배포
+node --test worker/test/
 ```
 
-Claude/OpenRouter 전환 시:
-```bash
-wrangler secret put LLM_PROVIDER    # anthropic / openrouter
-wrangler secret put LLM_MODEL       # claude-haiku-4-5 등
-wrangler secret put LLM_API_KEY     # 새 키
-wrangler deploy
-```
+헬스체크는 `GET /health`이고 `{ "ok": true, "model": "bonsai-27b" }`를 돌려준다.
 
----
+배포와 비밀값 주입은 이 저장소 작업 밖에서 한다.
 
-## 📊 로그 보기 (디버깅)
+## 주의
 
-```bash
-wrangler tail
-```
-실시간 요청 로그 출력. 다른 터미널에서 열어두고 프론트엔드 테스트.
-
----
-
-## ⚠️ 주의
-
-- `wrangler.toml`의 `ALLOWED_ORIGINS`에 새 도메인 추가 시 재배포 필요.
-- `.dev.vars` 파일은 로컬 개발용. git에 커밋 금지 (`.gitignore` 적용됨).
-- Rate limit은 1분에 20회/IP. 필요 시 `wrangler.toml`에서 조정.
+- `ALLOWED_ORIGINS`를 바꾸면 다시 배포한다.
+- `.dev.vars`는 로컬 개발용이다. git에 커밋하지 않는다.
+- 분당 제한과 하루 20번은 따로다. 분당 제한은 같은 IP가 짧게 몰아 보내는 요청을 먼저 막는다.

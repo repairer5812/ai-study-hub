@@ -579,8 +579,13 @@ async function submitEssay(q, btn) {
     });
 
     if (!resp.ok) {
-      const err = await resp.text();
-      throw new Error(`서버 오류 ${resp.status}: ${err.slice(0, 200)}`);
+      const raw = await resp.text();
+      let detail = raw.slice(0, 200);
+      try {
+        const data = JSON.parse(raw);
+        if (data && typeof data.error === "string" && data.error) detail = data.error;
+      } catch { /* JSON이 아니면 본문 앞부분을 그대로 보여 준다 */ }
+      throw new Error(`서버 오류 ${resp.status}: ${detail}`);
     }
     const result = await resp.json();
 

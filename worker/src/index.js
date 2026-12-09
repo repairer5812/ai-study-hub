@@ -1,106 +1,120 @@
 /**
  * ai-study-grader — Cloudflare Worker
- * 서술형 답안을 LLM으로 채점하는 보안 프록시.
+ * POST /grade       작업형·서술형 (js/work.js)
+ * POST /grade-text  서술형 (js/exam.js)
+ * GET  /health
  *
- * 엔드포인트
- *   GET  /health        → 상태 체크
- *   POST /grade-text    → 서술형 답안 채점
- *
- * 방어 레이어
- *   L1 Origin whitelist  (ALLOWED_ORIGINS env)
- *   L2 Rate limit        (IP당 RATE_LIMIT_PER_MINUTE)
- *   L3 Payload 크기 제한 (MAX_REQUEST_BYTES)
- *
- * LLM Provider는 env.LLM_PROVIDER로 전환 (현재: upstage)
+ * Origin 허용 목록, IP 분당 제한, 본문 크기, 하루 20번(한국 시간) 뒤에 Bonsai로 채점한다.
  */
 
-const rateLimitBuckets = new Map(); // ip -> { count, resetAt }
+import { callLLM } from "./llm.js";
+import { takeQuota } from "./quota.js";
+import {
+  normalizeTokens, extractStudentParts, compareSeq, clampScore,
+  toText, stripFence, parseGradingResponse, capAnswer, MAX_ANSWER_CHARS,
+} from "./grading-utils.js";
+
+export { DailyQuota } from "./quota.js";
+
+const MAX_QUESTION_CHARS = 2000;
+const MAX_USER_ANSWER_CHARS = 4000;
+const rateLimitBuckets = new Map();
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
 
-    // CORS preflight
-    if (request.method === "OPTIONS") {
-      return preflight(request, env);
-    }
+    if (request.method === "OPTIONS") return preflight(request, env);
 
-    // Health check (누구나 가능, 키 검증용)
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ ok: true, provider: env.LLM_PROVIDER || "unset" }, 200, origin, env);
+      return json({ ok: true, model: env.OLLAMA_MODEL || "bonsai-27b" }, 200, origin, env);
     }
 
-    // === 이 아래는 전부 보호된 엔드포인트 ===
-
-    // L1. Origin 검증
     if (!isAllowedOrigin(origin, env)) {
       return json({ error: "Forbidden origin" }, 403, origin, env);
     }
 
-    // L2. Rate limit
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     if (!checkRateLimit(ip, env)) {
       return json({ error: "Rate limit exceeded. 1분 후 다시 시도해 주세요." }, 429, origin, env);
     }
 
-    // L3. Payload 크기
-    const contentLength = Number(request.headers.get("Content-Length") || 0);
-    const maxBytes = Number(env.MAX_REQUEST_BYTES || 8192);
-    if (contentLength > maxBytes) {
-      return json({ error: `Payload too large (max ${maxBytes} bytes)` }, 413, origin, env);
-    }
-
-    // === 라우팅 ===
     if (url.pathname === "/grade-text" && request.method === "POST") {
-      return handleGradeText(request, env, origin);
+      return handleGradeText(request, env, origin, ip);
     }
-
-    // 작업형(추적·작도)·서술형 채점 (로컬 LLM Ollama 터널 경유)
     if (url.pathname === "/grade" && request.method === "POST") {
-      return handleGrade(request, env, origin);
+      return handleGrade(request, env, origin, ip);
     }
-
     return json({ error: "Not found" }, 404, origin, env);
   },
 };
 
-// ============================================================
-// /grade-text — 서술형 채점
-// ============================================================
-async function handleGradeText(request, env, origin) {
-  let body;
+async function readJson(request, env, origin) {
+  const text = await request.text();
+  const bytes = new TextEncoder().encode(text).length;
+  const maxBytes = Number(env.MAX_REQUEST_BYTES || 16384);
+  if (bytes > maxBytes) {
+    return { error: json({ error: `Payload too large (max ${maxBytes} bytes)` }, 413, origin, env) };
+  }
   try {
-    body = await request.json();
+    return { body: JSON.parse(text) };
   } catch {
-    return json({ error: "Invalid JSON" }, 400, origin, env);
+    return { error: json({ error: "Invalid JSON" }, 400, origin, env) };
   }
+}
 
-  const { question, correctAnswer, userAnswer, criteria } = body || {};
-  if (!question || !correctAnswer || !userAnswer) {
-    return json(
-      { error: "question, correctAnswer, userAnswer 필수" },
-      400,
-      origin,
-      env
-    );
+function lengthError(question, userAnswer) {
+  if (String(question).length > MAX_QUESTION_CHARS) {
+    return `question이 ${MAX_QUESTION_CHARS}자를 넘었어요.`;
   }
+  if (String(userAnswer).length > MAX_USER_ANSWER_CHARS) {
+    return `userAnswer가 ${MAX_USER_ANSWER_CHARS}자를 넘었어요.`;
+  }
+  return "";
+}
 
-  const prompt = buildGradingPrompt({ question, correctAnswer, userAnswer, criteria });
-
+async function withQuota(env, ip, origin, produce) {
+  const limit = Number(env.DAILY_LIMIT || 20);
+  let quota;
   try {
-    const result = await callLLM(env, prompt);
-    const parsed = parseGradingResponse(result);
-    return json(parsed, 200, origin, env);
+    quota = await takeQuota(env, ip);
   } catch (err) {
-    console.error("LLM error:", err);
-    return json(
-      { error: "LLM 호출 실패", detail: String(err?.message || err) },
-      502,
-      origin,
-      env
-    );
+    console.error("quota failed", err?.name || "Error");
+    return json({ error: "잠시 후 다시 시도해 주세요." }, 503, origin, env);
   }
+  if (!quota.ok) {
+    return json({
+      error: `오늘 채점 횟수(${limit}번)를 다 썼어요. 한국 시간 0시에 다시 쓸 수 있어요.`,
+      remaining: 0,
+    }, 429, origin, env);
+  }
+  try {
+    const result = await produce();
+    return json({ ...result, remaining: quota.remaining }, 200, origin, env);
+  } catch (err) {
+    console.error("grade failed", err?.name || "Error", err?.status || "");
+    return json({ error: "채점 서버 연결 실패" }, 502, origin, env);
+  }
+}
+
+async function handleGradeText(request, env, origin, ip) {
+  const read = await readJson(request, env, origin);
+  if (read.error) return read.error;
+  const { question, correctAnswer, userAnswer, criteria } = read.body || {};
+  if (!question || !correctAnswer || !userAnswer) {
+    return json({ error: "question, correctAnswer, userAnswer 필수" }, 400, origin, env);
+  }
+  const tooLong = lengthError(question, userAnswer);
+  if (tooLong) return json({ error: tooLong }, 400, origin, env);
+
+  return withQuota(env, ip, origin, async () => {
+    const raw = await callLLM(env, buildGradingPrompt({ question, correctAnswer, userAnswer, criteria }), {
+      json: true,
+      temperature: 0,
+    });
+    return capAnswer(parseGradingResponse(raw), ["feedback"], MAX_ANSWER_CHARS);
+  });
 }
 
 function buildGradingPrompt({ question, correctAnswer, userAnswer, criteria }) {
@@ -126,36 +140,24 @@ function buildGradingPrompt({ question, correctAnswer, userAnswer, criteria }) {
   ];
 }
 
-// ============================================================
-// /grade — 작업형(시퀀스 정확대조 + LLM 첨삭) · 서술형(루브릭 LLM 채점)
-// 요청: { gradeMode:"exact"|"llm", type, question, modelAnswer,
-//        parts:[{label,seq}], rubric:[...], userAnswer }
-// ============================================================
-async function handleGrade(request, env, origin) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "Invalid JSON" }, 400, origin, env);
-  }
-
-  const { gradeMode, type, question, modelAnswer, parts, rubric, userAnswer } = body || {};
+async function handleGrade(request, env, origin, ip) {
+  const read = await readJson(request, env, origin);
+  if (read.error) return read.error;
+  const { gradeMode, type, question, modelAnswer, parts, rubric, userAnswer } = read.body || {};
   if (!question || !userAnswer) {
     return json({ error: "question, userAnswer 필수" }, 400, origin, env);
   }
+  const tooLong = lengthError(question, userAnswer);
+  if (tooLong) return json({ error: tooLong }, 400, origin, env);
 
-  try {
+  return withQuota(env, ip, origin, async () => {
     if (gradeMode === "exact" && Array.isArray(parts) && parts.length) {
-      return json(await gradeExact({ question, modelAnswer, parts, userAnswer }, env), 200, origin, env);
+      return gradeExact({ question, modelAnswer, parts, userAnswer }, env);
     }
-    return json(await gradeLLM({ type, question, modelAnswer, rubric, userAnswer }, env), 200, origin, env);
-  } catch (err) {
-    console.error("grade error:", err);
-    return json({ error: "채점 실패", detail: String(err?.message || err) }, 502, origin, env);
-  }
+    return gradeLLM({ type, question, modelAnswer, rubric, userAnswer }, env);
+  });
 }
 
-// 작업형: 워커가 시퀀스를 정확 대조(점수 확정) → 틀리면 LLM이 친절히 첨삭
 async function gradeExact({ question, modelAnswer, parts, userAnswer }, env) {
   const studentParts = extractStudentParts(userAnswer, parts);
   const results = parts.map((p, i) => {
@@ -166,19 +168,17 @@ async function gradeExact({ question, modelAnswer, parts, userAnswer }, env) {
   });
   const allOk = results.every((r) => r.ok);
   const totalMatched = results.reduce((a, r) => a + r.matched, 0);
-  // 분모 = max(정답 항목수, 학생 항목수) → 초과·부족 항목 모두 감점
   const totalDenom = results.reduce((a, r) => a + Math.max(r.total, r.studLen), 0) || 1;
   const score = allOk ? 100 : Math.round((totalMatched / totalDenom) * 100);
   const verdict = allOk ? "정답" : score >= 50 ? "부분정답" : "오답";
   const publicParts = results.map((r) => ({ label: r.label, ok: r.ok, matched: r.matched, total: r.total, issue: r.issue }));
 
-  // 완전 정답이면 LLM 호출 없이 즉시 응답
   if (allOk) {
-    return {
+    return capAnswer({
       ok: true, mode: "exact", verdict, score, parts: publicParts,
       good: "정확합니다. 순서가 모범답안과 완전히 일치해요.",
       fix: "", modelAnswer: modelAnswer || "",
-    };
+    }, ["good", "fix"], MAX_ANSWER_CHARS);
   }
 
   const summary = results
@@ -207,19 +207,20 @@ async function gradeExact({ question, modelAnswer, parts, userAnswer }, env) {
     { role: "user", content:
       `문제: ${question}\n모범답안: ${modelAnswer || ""}\n채점 결과(확정):\n${summary}\n학생 답안: ${userAnswer}\n\n위 채점 결과를 바탕으로 자세하고 친절하게 첨삭해라. JSON만 반환.` },
   ];
-  let fb = { good: "", fix: "" };
-  try { fb = JSON.parse(stripFence(await callLLM(env, messages, { provider: "ollama", json: true, maxTokens: 900, temperature: 0.2 }))); } catch {}
 
-  return {
+  const raw = await callLLM(env, messages, { json: true, temperature: 0.2 });
+  let fb = { good: "", fix: "" };
+  try { fb = JSON.parse(stripFence(raw)); } catch { /* 해석 실패 시 아래 기본 문장 */ }
+
+  return capAnswer({
     ok: true, mode: "exact", verdict, score, parts: publicParts,
     good: toText(fb.good) || "부분적으로 맞았어요.",
     fix: toText(fb.fix) || summary,
     modelAnswer: modelAnswer || "",
-  };
+  }, ["good", "fix"], MAX_ANSWER_CHARS);
 }
 
-// 서술형·추적형: LLM이 루브릭·모범답안에 비춰 채점
-async function gradeLLM({ type, question, modelAnswer, rubric, userAnswer }, env) {
+async function gradeLLM({ question, modelAnswer, rubric, userAnswer }, env) {
   const rubricText = Array.isArray(rubric) && rubric.length
     ? rubric.map((r, i) => `${i + 1}. ${r}`).join("\n")
     : "(루브릭 없음 — 모범답안 기준으로 핵심 일치 여부 평가)";
@@ -235,13 +236,19 @@ async function gradeLLM({ type, question, modelAnswer, rubric, userAnswer }, env
     { role: "user", content:
       `문제: ${question}\n채점 기준(루브릭):\n${rubricText}\n모범답안: ${modelAnswer || ""}\n학생 답안: ${userAnswer}\n\n자세하고 친절하게 평가·첨삭해라. JSON만 반환.` },
   ];
+
+  const raw = await callLLM(env, messages, { json: true, temperature: 0.2 });
   let parsed;
   try {
-    parsed = JSON.parse(stripFence(await callLLM(env, messages, { provider: "ollama", json: true, maxTokens: 1000, temperature: 0.2 })));
+    parsed = JSON.parse(stripFence(raw));
   } catch {
-    return { ok: true, mode: "llm", verdict: "채점불가", score: 0, good: "", fix: "채점 응답을 해석하지 못했습니다. 다시 시도해 주세요.", modelAnswer: modelAnswer || "" };
+    return {
+      ok: true, mode: "llm", verdict: "채점불가", score: 0, good: "",
+      fix: "채점 응답을 해석하지 못했습니다. 다시 시도해 주세요.",
+      modelAnswer: modelAnswer || "",
+    };
   }
-  return {
+  return capAnswer({
     ok: true, mode: "llm",
     verdict: String(parsed.verdict || "부분정답"),
     score: clampScore(parsed.score),
@@ -249,191 +256,11 @@ async function gradeLLM({ type, question, modelAnswer, rubric, userAnswer }, env
     good: toText(parsed.good),
     fix: toText(parsed.fix),
     modelAnswer: modelAnswer || "",
-  };
+  }, ["good", "fix"], MAX_ANSWER_CHARS);
 }
 
-// 시퀀스 정규화: 대괄호/괄호/화살표 제거, 쉼표·공백·가운뎃점으로 분리, 소문자화.
-// edge=true면 간선 토큰(A-B)을 두 정점 정렬로 정규화해 A-B=B-A 동일 취급.
-function normalizeTokens(s, edge = false) {
-  let toks = String(s || "")
-    .replace(/[[\]()（）]/g, " ")
-    .replace(/[→]/g, " ")
-    .split(/[,\s·:]+/)
-    .map((t) => t.replace(/^[.;]+|[.;]+$/g, "").trim().toLowerCase())
-    .filter((t) => t && /[a-z0-9]/.test(t));
-  if (edge) toks = toks.map((t) => (t.includes("-") ? t.split("-").map((x) => x.trim()).filter(Boolean).sort().join("-") : t));
-  return toks;
-}
-
-// 학생 답안을 부분(label)별 텍스트로 분리: 라벨 첫 단어로 위치 탐색, 못 찾으면 줄 순서
-function extractStudentParts(userAnswer, parts) {
-  const text = String(userAnswer || "");
-  if (parts.length === 1) return [text];
-  const keys = parts.map((p) => String(p.label).split(/[\s(（]/)[0]);
-  const positions = keys.map((k) => text.toLowerCase().indexOf(k.toLowerCase()));
-  if (positions.every((p) => p < 0)) {
-    const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-    return parts.map((_, i) => lines[i] || "");
-  }
-  const order = positions.map((pos, i) => ({ i, pos })).filter((x) => x.pos >= 0).sort((a, b) => a.pos - b.pos);
-  const out = new Array(parts.length).fill("");
-  for (let j = 0; j < order.length; j++) {
-    const cur = order[j];
-    const start = cur.pos + keys[cur.i].length;
-    const end = j + 1 < order.length ? order[j + 1].pos : text.length;
-    out[cur.i] = text.slice(start, end);
-  }
-  return out;
-}
-
-// 토큰 시퀀스 정확 비교 → { ok, matched(일치 접두 길이), firstError(첫 불일치 index) }
-function compareSeq(canon, stud) {
-  let matched = 0;
-  const n = Math.min(canon.length, stud.length);
-  while (matched < n && canon[matched] === stud[matched]) matched++;
-  const ok = matched === canon.length && stud.length === canon.length;
-  let issue = null;
-  if (!ok) {
-    if (matched < n) issue = { type: "wrong", at: matched, correct: canon[matched], got: stud[matched] };
-    else if (stud.length > canon.length) issue = { type: "extra", at: canon.length, count: stud.length - canon.length };
-    else issue = { type: "missing", at: stud.length, count: canon.length - stud.length };
-  }
-  return { ok, matched, issue };
-}
-
-function clampScore(v) {
-  const n = Math.round(Number(v));
-  return Number.isNaN(n) ? 0 : Math.max(0, Math.min(100, n));
-}
-
-// LLM이 good/fix를 문자열 대신 배열·객체로 줄 때 읽을 수 있는 텍스트로 평탄화 ([object Object] 방지)
-function toText(v) {
-  if (v == null) return "";
-  if (typeof v === "string") return v;
-  if (Array.isArray(v)) return v.map(toText).filter(Boolean).join("\n");
-  if (typeof v === "object") return Object.values(v).map(toText).filter(Boolean).join(" ");
-  return String(v);
-}
-
-function stripFence(t) {
-  return String(t).replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
-}
-
-function parseGradingResponse(rawText) {
-  // 코드펜스(```json ... ```) 제거
-  const cleaned = rawText
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/```\s*$/i, "")
-    .trim();
-  try {
-    const parsed = JSON.parse(cleaned);
-    return {
-      correct: Boolean(parsed.correct),
-      confidence: clamp01(parsed.confidence ?? 0.5),
-      feedback: String(parsed.feedback || ""),
-    };
-  } catch {
-    // 파싱 실패 시 원문 그대로 반환 (디버깅용)
-    return { correct: false, confidence: 0, feedback: rawText };
-  }
-}
-
-function clamp01(v) {
-  const n = Number(v);
-  if (Number.isNaN(n)) return 0.5;
-  return Math.max(0, Math.min(1, n));
-}
-
-// ============================================================
-// LLM Provider 어댑터 (Upstage Solar · OpenAI 호환)
-// ============================================================
-async function callLLM(env, messages, opts = {}) {
-  const provider = (opts.provider || env.LLM_PROVIDER || "upstage").toLowerCase();
-  const maxTokens = opts.maxTokens || 250;
-  const temperature = opts.temperature ?? 0;
-
-  // 로컬 LLM (Ollama, cloudflared 터널 + proxy.py Bearer 토큰)
-  if (provider === "ollama") {
-    const base = (env.OLLAMA_URL || "").replace(/\/+$/, "");
-    if (!base) throw new Error("OLLAMA_URL secret not set");
-    const resp = await fetch(`${base}/api/chat`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(env.LLM_PROXY_TOKEN ? { Authorization: `Bearer ${env.LLM_PROXY_TOKEN}` } : {}),
-      },
-      body: JSON.stringify({
-        model: env.OLLAMA_MODEL || "qwen3.5:9b",
-        messages,
-        stream: false,
-        think: false,
-        ...(opts.json ? { format: "json" } : {}),
-        options: { temperature, num_predict: maxTokens },
-      }),
-    });
-    if (!resp.ok) {
-      const t = await resp.text();
-      throw new Error(`ollama ${resp.status}: ${t.slice(0, 300)}`);
-    }
-    const data = await resp.json();
-    const content = data?.message?.content;
-    if (!content) throw new Error("ollama 응답에 content 없음");
-    return content;
-  }
-
-  // OpenAI 호환 (upstage/openai/openrouter)
-  const model = env.LLM_MODEL || "solar-mini";
-  const apiKey = env.LLM_API_KEY;
-  if (!apiKey) throw new Error("LLM_API_KEY secret not set");
-
-  const endpoint = resolveEndpoint(provider);
-
-  const resp = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      max_tokens: maxTokens,
-      temperature,
-    }),
-  });
-
-  if (!resp.ok) {
-    const errText = await resp.text();
-    throw new Error(`${provider} ${resp.status}: ${errText.slice(0, 300)}`);
-  }
-
-  const data = await resp.json();
-  const content = data?.choices?.[0]?.message?.content;
-  if (!content) throw new Error("LLM 응답에 content 없음");
-  return content;
-}
-
-function resolveEndpoint(provider) {
-  switch (provider) {
-    case "upstage":
-      return "https://api.upstage.ai/v1/chat/completions";
-    case "openai":
-      return "https://api.openai.com/v1/chat/completions";
-    case "openrouter":
-      return "https://openrouter.ai/api/v1/chat/completions";
-    default:
-      throw new Error(`Unknown provider: ${provider}`);
-  }
-}
-
-// ============================================================
-// 보안 유틸
-// ============================================================
 function isAllowedOrigin(origin, env) {
-  const allowlist = (env.ALLOWED_ORIGINS || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const allowlist = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
   return allowlist.includes(origin);
 }
 
@@ -441,7 +268,6 @@ function checkRateLimit(ip, env) {
   const limit = Number(env.RATE_LIMIT_PER_MINUTE || 20);
   const now = Date.now();
   const bucket = rateLimitBuckets.get(ip);
-
   if (!bucket || now > bucket.resetAt) {
     rateLimitBuckets.set(ip, { count: 1, resetAt: now + 60_000 });
     return true;
@@ -451,13 +277,9 @@ function checkRateLimit(ip, env) {
   return true;
 }
 
-// ============================================================
-// CORS 응답
-// ============================================================
 function preflight(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const headers = corsHeaders(origin, env);
-  return new Response(null, { status: 204, headers });
+  return new Response(null, { status: 204, headers: corsHeaders(origin, env) });
 }
 
 function corsHeaders(origin, env) {
@@ -474,9 +296,6 @@ function corsHeaders(origin, env) {
 function json(obj, status, origin, env) {
   return new Response(JSON.stringify(obj), {
     status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      ...corsHeaders(origin, env),
-    },
+    headers: { "Content-Type": "application/json; charset=utf-8", ...corsHeaders(origin, env) },
   });
 }
