@@ -1371,6 +1371,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h2 id="l00-4-계산기와-규칙-기반-프로그램-slides-1016">4. 계산기와 규칙 기반 프로그램 (Slides 10–16)</h2>
 <h3 id="l00-41-일반-계산기가-머신러닝이-아닌-이유-slides-1012">4.1 일반 계산기가 머신러닝이 아닌 이유 (Slides 10–12)</h3>
 <p>머신러닝 소개는 일반 계산기에 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></span></span>을 입력하면 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span></span></span></span></span></span>가 출력되는 그림에서 시작한다. 이 계산기는 두 피연산자에 대해 정해진 연산 규칙을 실행한다. 답을 정확히 내지만, 이전에 처리한 계산을 경험 삼아 덧셈 규칙을 수정하거나 계산 성능을 개선하지 않는다. 12번 장표는 이와 별개로, <strong>덧셈을 데이터로부터 학습하는 계산기를 만들 수 있는가</strong>라는 질문을 던진다.</p>
+<figure class="slide-fig"><button type="button" class="slide-fig-open" data-full="../../assets/images/sl/sl00_s11.webp" data-cap="Slide 11 계산기는 머신러닝인가? 정해진 규칙으로 11 + 3 = 14를 내지만 경험으로 성능이 나아지지는 않는다." aria-label="Slide 11 크게 보기"><img src="../../assets/images/sl/sl00_s11.webp" alt="계산기에 11+3을 넣으면 14가 나온다" width="1600" height="900" loading="lazy" decoding="async"></button><figcaption><b>Slide 11</b>계산기는 머신러닝인가? 정해진 규칙으로 11 + 3 = 14를 내지만 경험으로 성능이 나아지지는 않는다.</figcaption></figure>
 <aside class="callout callout-emphasis"><div class="callout-header"><span class="callout-badge callout-badge-emphasis">교수님 강조</span><span class="callout-timestamps"><code class="ts-chip">[16:03]</code></span></div><div class="callout-body"><p>계산을 정확히 한다는 사실만으로 머신러닝이 되는 것은 아니다. 입력을 정해진 규칙대로 처리하는 프로그램과, 경험에서 배워 과업 성능이 향상되는 프로그램을 구분해야 한다.</p>
 </div></aside>
 <aside class="callout callout-confusion"><div class="callout-header"><span class="callout-badge callout-badge-confusion">헷갈리기 쉬운 포인트</span></div><div class="callout-body"><p>여기서 <strong>이항 연산(Binary Operation)</strong>이라는 말은 덧셈처럼 피연산자 두 개를 받는다는 뜻이다. 개·고양이 중 하나를 선택하는 <strong>이진 분류</strong>나 이진수 표기를 뜻하지 않는다.</p>
@@ -1378,6 +1379,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h3 id="l00-42-전통적-프로그램과-개고양이-분류의-어려움-slides-1316">4.2 전통적 프로그램과 개·고양이 분류의 어려움 (Slides 13–16)</h3>
 <p>전통적 컴퓨터 프로그램(Traditional Computer Program) 그림에서 컴퓨터가 받는 것은 <strong>입력(Input)</strong>과 <strong>사람이 작성한 프로그램(Program)</strong>이며, 내놓는 것은 <strong>출력(Output)</strong>이다. 프로그래머가 입력에서 출력으로 가는 절차를 미리 정한다. 프로그램은 그 절차를 실행할 뿐, 관측 사례에서 절차 자체를 학습하지 않는다.</p>
 <p>이 구조로 개와 고양이의 사진을 분류하려면, 엔지니어가 사진에서 어떤 특징을 읽고 어떤 기준으로 판단할지 규칙을 직접 작성해야 한다. 장표는 눈 색깔, 털 무늬, 귀 모양, 이빨을 후보로 제시한다.</p>
+<figure class="slide-fig"><button type="button" class="slide-fig-open" data-full="../../assets/images/sl/sl00_s16.webp" data-cap="Slide 16 전통적 프로그램. 눈 색깔, 털 무늬, 귀 모양 같은 규칙을 사람이 직접 써서는 개와 고양이를 제대로 나누기 어렵다." aria-label="Slide 16 크게 보기"><img src="../../assets/images/sl/sl00_s16.webp" alt="개와 고양이를 구분하는 규칙을 사람이 직접 쓰기 어렵다" width="1600" height="900" loading="lazy" decoding="async"></button><figcaption><b>Slide 16</b>전통적 프로그램. 눈 색깔, 털 무늬, 귀 모양 같은 규칙을 사람이 직접 써서는 개와 고양이를 제대로 나누기 어렵다.</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1405,6 +1407,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>사람은 사진을 보고 두 동물을 쉽게 구별할 수 있다. 그러나 왜 그렇게 판단했는지 일관된 규칙으로 말하는 일은 어렵다. 규칙을 명시하기 어렵기 때문에 숙련된 엔지니어에게도 이 과업을 규칙 기반으로 구현하는 일이 쉽지 않다.</p>
 <h2 id="l00-5-데이터-학습과-머신러닝의-정의-slides-1721">5. 데이터 학습과 머신러닝의 정의 (Slides 17–21)</h2>
 <h3 id="l00-51-데이터가-프로그램을-만드는-단계와-프로그램을-쓰는-단계-slides-1719">5.1 데이터가 프로그램을 만드는 단계와 프로그램을 쓰는 단계 (Slides 17–19)</h3>
+<figure class="slide-fig"><div class="slide-fig-grid n2"><button type="button" class="slide-fig-open" data-full="../../assets/images/sl/sl00_s18.webp" data-cap="Slide 18 머신러닝은 입력과 출력으로 프로그램을 만들고(훈련), 만든 프로그램에 새 입력을 넣어 출력을 얻는다(테스트)." aria-label="Slide 18 크게 보기"><img src="../../assets/images/sl/sl00_s18.webp" alt="머신러닝은 입력과 출력으로 프로그램을 만들고, 그 프로그램을 전통적 방식으로 쓴다" width="1600" height="900" loading="lazy" decoding="async"></button><button type="button" class="slide-fig-open" data-full="../../assets/images/sl/sl00_s19.webp" data-cap="Slide 19 머신러닝은 입력과 출력으로 프로그램을 만들고(훈련), 만든 프로그램에 새 입력을 넣어 출력을 얻는다(테스트)." aria-label="Slide 19 크게 보기"><img src="../../assets/images/sl/sl00_s19.webp" alt="훈련 단계와 테스트 단계" width="1600" height="900" loading="lazy" decoding="async"></button></div><figcaption><b>Slides 18, 19</b>머신러닝은 입력과 출력으로 프로그램을 만들고(훈련), 만든 프로그램에 새 입력을 넣어 출력을 얻는다(테스트).</figcaption></figure>
 <p>개·고양이 분류 예에서 훈련 자료에는 이미지와 그 이미지가 개인지 고양이인지를 나타내는 레이블(Label)이 함께 있다. 사람이 모든 규칙을 적는 대신, 학습 알고리즘이 이미지와 레이블의 짝으로부터 <strong>입력 이미지에 레이블을 대응시키는 함수</strong> <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span></span></span>를 찾는다. 한 번 학습한 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span></span></span></span></span></span>는 일반 프로그램처럼 호출할 수 있다. 새 이미지를 넣으면 학습된 함수가 개 또는 고양이를 예측한다.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1467,6 +1470,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </div></aside>
 <h3 id="l00-53-덧셈도-학습-과업으로-만들-수-있는가-slide-21">5.3 덧셈도 학습 과업으로 만들 수 있는가 (Slide 21)</h3>
 <p>두 수와 덧셈 연산자를 입력으로, 계산 결과를 정답 출력으로 주면 덧셈도 학습 과업으로 제시할 수 있다. 장표의 훈련 데이터 예시는 다음과 같다.</p>
+<figure class="slide-fig"><button type="button" class="slide-fig-open" data-full="../../assets/images/sl/sl00_s21.webp" data-cap="Slide 21 덧셈도 학습 과업으로 만들 수 있다. ((11, 3, +), 14) 같은 예시 쌍을 데이터로 준다." aria-label="Slide 21 크게 보기"><img src="../../assets/images/sl/sl00_s21.webp" alt="덧셈 예시 데이터로 계산기를 학습시키는 그림" width="1600" height="900" loading="lazy" decoding="async"></button><figcaption><b>Slide 21</b>덧셈도 학습 과업으로 만들 수 있다. ((11, 3, +), 14) 같은 예시 쌍을 데이터로 준다.</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1494,6 +1498,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <h3 id="l00-61-단층-퍼셉트론과-xor의-한계-slides-2224">6.1 단층 퍼셉트론과 XOR의 한계 (Slides 22–24)</h3>
 <p>22번 장표는 머신러닝의 짧은 역사에 관한 참고 글로 <code>http://beamlab.org/deeplearning/2017/02/23/deep_learning_101_part1.html</code>을 안내한다. 23번 장표는 <strong>1957년</strong>, 프랭크 로젠블랫(Frank Rosenblatt)이 제안한 퍼셉트론(Perceptron)을 소개한다. 퍼셉트론은 특징(Feature)에 각각 가중치(Weight)를 곱해 더한 뒤, 그 합이 임계값(Threshold)을 넘는지에 따라 두 범주 중 하나를 출력하는 지도학습 분류기다. 교수는 입력 신호가 역치를 넘으면 다음 뉴런으로 신호를 보내는 구조에 비유했다. 학습하는 것은 각 입력 신호를 얼마나 반영할지를 정하는 가중치다.</p>
 <p>장표의 비교 그림은 단일 퍼셉트론과 여러 층으로 구성한 다층 퍼셉트론(Multilayer Perceptron)을 대비한다. 퍼셉트론은 다층 퍼셉트론, 인공 신경망(Artificial Neural Network), 현대 심층 신경망(Deep Neural Network)의 전신이다.</p>
+<figure class="slide-fig"><button type="button" class="slide-fig-open" data-full="../../assets/images/sl/sl00_s23.webp" data-cap="Slide 23 퍼셉트론(1957). 가중합으로 이진 분류를 하며, 다층 퍼셉트론과 현대 신경망의 출발점이다." aria-label="Slide 23 크게 보기"><img src="../../assets/images/sl/sl00_s23.webp" alt="퍼셉트론과 다층 퍼셉트론, 선형 분리 그림" width="1600" height="900" loading="lazy" decoding="async"></button><figcaption><b>Slide 23</b>퍼셉트론(1957). 가중합으로 이진 분류를 하며, 다층 퍼셉트론과 현대 신경망의 출발점이다.</figcaption></figure>
 <p><strong>1969년</strong> 마빈 민스키(Marvin Minsky)와 시모어 페이퍼트(Seymour Papert)의 퍼셉트론 연구는 단층 퍼셉트론이 배타적 논리합(Exclusive OR, XOR)을 표현하지 못한다는 한계를 보여준다. 다음 표는 두 입력이 서로 다를 때만 1을 내는 XOR의 목표 출력이다. (보충)</p>
 <div class="table-wrap"><table>
 <thead>
@@ -1543,6 +1548,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </div></aside>
 <h3 id="l00-63-2012년의-성능-도약-slide-26">6.3 2012년의 성능 도약 (Slide 26)</h3>
 <p>교수는 신경망의 높은 표현력이 알려져 있었는데도 큰 모델을 학습시키기 어려웠던 이유로, 학습 데이터가 부족하고 계산 비용이 높으며 여러 층을 거치는 기울기가 약해지는 문제를 들었다. 장표는 <strong>2012년</strong>의 성능 도약을 다음 요인들과 연결한다.</p>
+<figure class="slide-fig"><button type="button" class="slide-fig-open" data-full="../../assets/images/sl/sl00_s26.webp" data-cap="Slide 26 2012년의 도약. 큰 데이터셋, GPU, ReLU와 드롭아웃 같은 정규화로 ILSVRC 오류율이 크게 떨어졌다." aria-label="Slide 26 크게 보기"><img src="../../assets/images/sl/sl00_s26.webp" alt="2012년 ImageNet 대회의 GPU 사용 팀 수와 오류율 변화" width="1600" height="900" loading="lazy" decoding="async"></button><figcaption><b>Slide 26</b>2012년의 도약. 큰 데이터셋, GPU, ReLU와 드롭아웃 같은 정규화로 ILSVRC 오류율이 크게 떨어졌다.</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1572,6 +1578,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </div></aside>
 <h3 id="l00-64-인공지능-머신러닝-딥러닝의-포함-관계-slide-27">6.4 인공지능, 머신러닝, 딥러닝의 포함 관계 (Slide 27)</h3>
 <p>장표는 머신러닝이라는 이름이 연구비를 확보하기 위한 재명명에서 출발한 면도 있다고 설명한다. 그러나 초기 인공지능(Artificial Intelligence, AI)과 머신러닝을 비교할 때는 이름뿐 아니라 접근법의 차이도 제시한다.</p>
+<figure class="slide-fig"><button type="button" class="slide-fig-open" data-full="../../assets/images/sl/sl00_s27.webp" data-cap="Slide 27 포함 관계. 딥러닝 ⊂ 머신러닝 ⊂ 인공지능." aria-label="Slide 27 크게 보기"><img src="../../assets/images/sl/sl00_s27.webp" alt="인공지능 안에 머신러닝, 그 안에 딥러닝이 있는 포함 관계" width="1600" height="900" loading="lazy" decoding="async"></button><figcaption><b>Slide 27</b>포함 관계. 딥러닝 ⊂ 머신러닝 ⊂ 인공지능.</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
 <tr>
