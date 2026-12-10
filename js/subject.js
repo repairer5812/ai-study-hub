@@ -1,6 +1,6 @@
 // subject.js — 과목 랜딩 페이지 (복습/시험 분기 + 세트 그리드 + 주차별 확인문제)
-import { getSubjectMeta } from "./subjects/index.js?v=23515af243";
-import { getBest, getWeeklyBest } from "./storage.js?v=23515af243";
+import { getSubjectMeta } from "./subjects/index.js?v=669087ccae";
+import { getBest, getWeeklyBest } from "./storage.js?v=669087ccae";
 
 const params = new URLSearchParams(location.search);
 const subjectId = params.get("s") || "ml";
