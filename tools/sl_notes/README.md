@@ -2,6 +2,8 @@
 
 `sl/final/index.html`의 05~08강 본문은 `notes/sl/_final_md/l05.md`~`l08.md`가 원고다(2026-12-10 재구축). 원고 문법과 내용 원칙은 `notes/sl/_final_md/SPEC.md`에 있다.
 
+개요(`ov.md`), 통합 정리(`ap.md`), 모의고사(`mock.md`)도 같은 폴더에 있고 `mdsec.py`로 넣는다(`python3 tools/sl_notes/mdsec.py ap notes/sl/_final_md/ap.md sl/final/index.html`). 다른 강 장표는 `[[SLIDE 07:52 | 설명]]`처럼 강 번호를 붙인다.
+
 원고를 고친 뒤 페이지에 반영하는 법:
 
 ```bash
