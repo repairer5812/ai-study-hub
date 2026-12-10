@@ -112,7 +112,7 @@ export const META = {
       title: "예상 문제 모아보기",
       desc: "05~08강 강의별 예상 문제를 한곳에 모았습니다",
       href: "sl/final/#exam-all",
-      meta: "34문항",
+      meta: "22문항",
     },
     {
       exam: "final",
@@ -124,7 +124,7 @@ export const META = {
     },
   ],
   prep: {
-    version: "23515af243",
+    version: "669087ccae",
     map: true,
     practice: true,
     hideList: true,
