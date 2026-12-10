@@ -69,11 +69,15 @@ def ensure_slide(lec, page):
 
 
 def slide_fig(lec, pages, caption):
-    imgs = []
+    """pages: ints (this lecture) or (lecture, page) tuples."""
+    imgs, labels = [], []
     for p in pages:
-        f = ensure_slide(lec, p)
-        imgs.append((f, f"Slide {p}: {caption}"[:180], f"Slide {p}"))
-    label = ("Slide " if len(pages) == 1 else "Slides ") + ", ".join(str(p) for p in pages)
+        lc, pg = (p if isinstance(p, tuple) else (lec, p))
+        f = ensure_slide(lc, pg)
+        lab = f"Slide {pg}" if lc == lec else f"{lc}강 Slide {pg}"
+        imgs.append((f, f"{lab}: {caption}"[:180], lab))
+        labels.append(str(pg) if lc == lec else f"{lc}강 {pg}")
+    label = ("Slide " if len(pages) == 1 else "Slides ") + ", ".join(labels)
     return figure_html(imgs, label, caption).strip()
 
 
@@ -136,10 +140,10 @@ def render_blocks(src, lec, math, figs_used):
                 out.append(f'<details class="answer"><summary><span class="answer-label">모범 답안 보기</span></summary><div class="answer-body">{body}</div></details>')
             i = j + 1
             continue
-        m = re.match(r"^\[\[SLIDE\s+([\d,\s]+)\|(.*)\]\]\s*$", ln.strip())
+        m = re.match(r"^\[\[SLIDE\s+([\d:,\s]+)\|(.*)\]\]\s*$", ln.strip())
         if m:
             flush()
-            pages = [int(x) for x in re.findall(r"\d+", m.group(1))]
+            pages = [(t.split(":")[0].zfill(2), int(t.split(":")[1])) if ":" in t else int(t) for t in re.findall(r"[\d:]+", m.group(1))]
             cap = m.group(2).strip()
             cap = re.sub(r"MMATH(\d+)ZZ", lambda mm: math.items[int(mm.group(1))]["tex"], cap)
             out.append(slide_fig(lec, pages, cap))
@@ -166,7 +170,7 @@ def build(lec, md_path):
         if math.items[k]["display"]:
             return f'<div class="math-display">{rendered[k]}</div>'
         return f'<span class="math inline"><span class="math-inline">{rendered[k]}</span></span>'
-    body = re.sub(r"<p>\s*MMATH(\d+)ZZ\s*</p>", put_math, body)
+    body = re.sub(r"<p>\s*MMATH(\d+)ZZ\s*</p>", lambda mm: put_math(mm) if math.items[int(mm.group(1))]["display"] else "<p>" + put_math(mm) + "</p>", body)
     body = re.sub(r"MMATH(\d+)ZZ", put_math, body)
     body = re.sub(r"<table>", '<div class="table-wrap"><table>', body)
     body = body.replace("</table>", "</table></div>")

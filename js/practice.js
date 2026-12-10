@@ -6,9 +6,9 @@
 import {
   subjectId, requireMeta, loadPrep, esc, renderMd, typeset, whenMathReady,
   buildTree, isWritten, gradingPrompt, promptItem, copyText, TYPE_KO, fillCrumb, store,
-} from "./prep.js?v=e931c81f13";
-import { attachBlanks, hasBlankChoices, scoreBlanks } from "./blanks.js?v=e931c81f13";
-import { attachChecks, hasChecks } from "./checks.js?v=e931c81f13";
+} from "./prep.js?v=23515af243";
+import { attachBlanks, hasBlankChoices, scoreBlanks } from "./blanks.js?v=23515af243";
+import { attachChecks, hasChecks } from "./checks.js?v=23515af243";
 
 const meta = requireMeta();
 const app = document.getElementById("app");

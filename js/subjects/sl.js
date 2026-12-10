@@ -102,7 +102,7 @@ export const META = {
       exam: "final",
       label: "모의고사",
       title: "기말 모의고사",
-      desc: "05~08강 범위 5문항 모의고사",
+      desc: "05~07강 범위 5문항, 풀이와 채점 기준 포함",
       href: "sl/final/#mock-top",
       meta: "60분, 100점",
     },
@@ -112,7 +112,7 @@ export const META = {
       title: "예상 문제 모아보기",
       desc: "05~08강 강의별 예상 문제를 한곳에 모았습니다",
       href: "sl/final/#exam-all",
-      meta: "27문항",
+      meta: "34문항",
     },
     {
       exam: "final",
@@ -124,7 +124,7 @@ export const META = {
     },
   ],
   prep: {
-    version: "e931c81f13",
+    version: "23515af243",
     map: true,
     practice: true,
     hideList: true,

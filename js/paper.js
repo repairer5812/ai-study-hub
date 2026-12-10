@@ -9,12 +9,12 @@
 import {
   subjectId, params, requireMeta, loadPrep, esc, renderMd, typeset, whenMathReady,
   buildTree, sortQuestions, labelOf, isWritten, gradingPrompt, promptItem, copyText, store, fillCrumb,
-} from "./prep.js?v=e931c81f13";
-import { attachBlanks, hasBlankChoices } from "./blanks.js?v=e931c81f13";
-import { attachChecks, hasChecks } from "./checks.js?v=e931c81f13";
-import { examKey, recallKey, loadState, saveState, freshState } from "./paper-state.js?v=e931c81f13";
-import { createTimer, settlePause } from "./paper-timer.js?v=e931c81f13";
-import { createResult } from "./paper-result.js?v=e931c81f13";
+} from "./prep.js?v=23515af243";
+import { attachBlanks, hasBlankChoices } from "./blanks.js?v=23515af243";
+import { attachChecks, hasChecks } from "./checks.js?v=23515af243";
+import { examKey, recallKey, loadState, saveState, freshState } from "./paper-state.js?v=23515af243";
+import { createTimer, settlePause } from "./paper-timer.js?v=23515af243";
+import { createResult } from "./paper-result.js?v=23515af243";
 
 const meta = requireMeta();
 const app = document.getElementById("app");
