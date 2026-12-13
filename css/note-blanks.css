@@ -1,0 +1,12 @@
+/* [유도 빈칸] 누르면 답 보기 (js/note-blanks.js). 색은 페이지 변수를 쓴다. */
+.bk-tog { display: inline-block; cursor: pointer; border-radius: 4px; padding: 0 1px; transition: background-color 0.15s ease; }
+.bk-tog:hover { background: var(--crimson-tint, #fdf5f6); }
+.bk-tog:focus-visible { outline: 2px solid var(--crimson, #8B0029); outline-offset: 2px; }
+.bk-hole[hidden], .bk-ans[hidden] { display: none !important; }
+.bk-ans {
+  display: inline-block; padding: 0.12em 0.2em; border-radius: 4px;
+  border: 1px dashed var(--crimson, #8B0029); background: #FFF7DB; color: var(--ink, #211B1C);
+}
+.bk-ans .katex { font-size: 1em; }
+.bk-hint { margin: 0.2rem 0 0.4rem; font-size: 0.9rem; color: var(--ink-muted, #5E5456); }
+@media print { .bk-hint { display: none; } }
