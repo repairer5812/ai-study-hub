@@ -1,0 +1,33 @@
+/* 예상 문제 [참·거짓] 고르기 (js/note-tf.js). 색은 페이지 변수(--crimson, --border 등)를 쓴다. */
+.tf-list > li { margin-bottom: 0.9rem; }
+.tf-pick { display: flex; gap: 8px; margin: 0.45rem 0 0; }
+.tf-btn {
+  min-width: 64px; min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--border-strong, #D8CECE); border-radius: 999px;
+  background: var(--surface, #fff); color: var(--ink, #211B1C);
+  font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(33, 27, 28, 0.06);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.tf-btn:hover:not(:disabled) { border-color: var(--crimson, #8B0029); background: var(--crimson-tint, #fdf5f6); }
+.tf-btn:active:not(:disabled) { transform: translateY(1px); }
+.tf-btn:focus-visible { outline: 2px solid var(--crimson, #8B0029); outline-offset: 2px; }
+.tf-btn:disabled { cursor: default; opacity: 0.55; box-shadow: none; }
+.tf-btn.tf-right { opacity: 1; background: #E7F4EC; border-color: #2F7D4F; color: #1E5A37; }
+.tf-btn.tf-wrong { opacity: 1; background: #FBEAEA; border-color: #B3261E; color: #8C1D18; }
+.tf-out { margin: 0.55rem 0 0; padding: 0.7rem 0.9rem; border-radius: var(--radius, 10px); border: 1px solid var(--border, #E9E2E2); background: var(--surface, #fff); }
+.tf-out.is-ok { border-left: 4px solid #2F7D4F; }
+.tf-out.is-no { border-left: 4px solid #B3261E; }
+.tf-verdict { margin: 0 0 0.35rem; font-weight: 700; }
+.tf-out.is-ok .tf-verdict { color: #1E5A37; }
+.tf-out.is-no .tf-verdict { color: #8C1D18; }
+.tf-why { color: var(--ink-muted, #5E5456); }
+.tf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0.2rem 0 1rem; font-size: 0.92rem; color: var(--ink-muted, #5E5456); }
+.tf-reset {
+  min-height: 36px; padding: 0 14px; border: 1px solid var(--border-strong, #D8CECE); border-radius: 999px;
+  background: var(--surface-alt, #F4F0EE); color: var(--ink, #211B1C); font: inherit; font-size: 0.88rem; cursor: pointer;
+}
+.tf-reset:focus-visible { outline: 2px solid var(--crimson, #8B0029); outline-offset: 2px; }
+@media (pointer: coarse) { .tf-btn { min-height: 44px; min-width: 72px; } .tf-reset { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .tf-btn { transition: none; } }
+@media print { .tf-pick, .tf-out, .tf-bar { display: none !important; } }
