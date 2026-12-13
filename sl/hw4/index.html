@@ -1,0 +1,327 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통계적학습개론 과제4 복습: 로지스틱 회귀</title>
+<meta name="description" content="과제4 (a)~(h) 문제, 풀이, 설명. 음의 로그우도, 기울기, GD와 NAGD, 다항 특성, L1과 L2 규제.">
+<meta name="theme-color" content="#8b1538">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header id="top"><a class="back" href="../../subject.html?s=sl">← AI Study Hub 통계적학습개론</a><h1>통계적학습개론 과제4 복습</h1>
+<p class="lead">로지스틱 회귀. 문항마다 문제, 풀이, 설명 순서. 그림은 누르면 크게 보인다.</p></header>
+<nav><a href="#a">(a)</a><a href="#b">(b)</a><a href="#c">(c)</a><a href="#d">(d)</a><a href="#e">(e)</a><a href="#f">(f)</a><a href="#g">(g)</a><a href="#h">(h)</a></nav>
+<main><section id="a">
+<h2 class='part'>(a) 음의 로그우도 유도</h2>
+
+
+<h3 class='s'>문제</h3>
+<div class="q">
+<p class="en">We assume that $y\sim\mathrm{Bernoulli}\big(\sigma(w^\top\phi(x))\big)$, $\sigma(z)=\frac{1}{1+e^{-z}}$. Given $\mathcal D=\{(x_1,y_1),\dots,(x_N,y_N)\}$,<br>(a) [20 points] Derive the negative log-likelihood, $L_{\mathcal D}(w)$ given the data $\mathcal D$.</p>
+<p>우리말: $y$ 는 0 또는 1이고, 1이 나올 확률이 $\sigma(w^\top\phi(x))$ 라고 가정한다. 데이터 $N$ 개가 주어졌을 때 음의 로그우도를 구하라.</p>
+</div>
+
+<h3 class='sol'>풀이</h3>
+<p>표기: $p_n=\sigma(w^\top\phi(x_n))$, 점 $n$ 이 1일 예측 확률.</p>
+<p>1. 점 하나의 확률을 한 식으로 쓴다.</p>
+$$P(y_n\mid x_n,w)=p_n^{\,y_n}(1-p_n)^{1-y_n}$$
+<p>2. 점들이 서로 독립이므로 전체 우도는 곱이다.</p>
+$$P(\mathcal D\mid w)=\prod_{n=1}^{N}p_n^{\,y_n}(1-p_n)^{1-y_n}$$
+<p>3. 로그를 취하고 부호를 바꾼다.</p>
+<div class="box">
+$$\begin{aligned}L_{\mathcal D}(w)=-\sum_{n=1}^{N}\Big[\,&y_n\log\sigma(w^\top\phi(x_n))\\&+(1-y_n)\log\big(1-\sigma(w^\top\phi(x_n))\big)\Big]\end{aligned}$$
+</div>
+
+<h3 class='s'>설명</h3>
+<p><b>우도:</b> $w$ 를 하나 정했을 때, 실제로 관측된 $y_1,\dots,y_N$ 이 나올 확률. 이 값이 큰 $w$ 일수록 데이터를 잘 설명한다.</p>
+<p><b>1단계의 지수 꼴:</b> 경우를 나누지 않고 한 식으로 쓰려는 방법이다. $y$ 값을 넣어 보면 확인된다.</p>
+<div class="tw"><table>
+<tr><th>$y_n$</th><th>$p_n^{\,y_n}$</th><th>$(1-p_n)^{1-y_n}$</th><th>곱</th></tr>
+<tr><td>1</td><td>$p_n$</td><td>$(1-p_n)^0=1$</td><td>$p_n$</td></tr>
+<tr><td>0</td><td>$p_n^0=1$</td><td>$1-p_n$</td><td>$1-p_n$</td></tr>
+</table></div>
+<p><b>로그를 취하는 이유:</b> 1보다 작은 수를 60번 곱하면 0에 매우 가까워지고 미분도 번거롭다. 로그는 곱을 합으로 바꾼다. 로그는 증가함수라서 우도가 가장 큰 $w$ 와 로그우도가 가장 큰 $w$ 는 같다.</p>
+$$\log\prod_n a_n=\sum_n\log a_n$$$$\log\big(p^{y}(1-p)^{1-y}\big)=y\log p+(1-y)\log(1-p)$$
+<p><b>마이너스를 붙이는 이유:</b> 우도를 키우는 문제를 손실을 줄이는 문제로 바꾸기 위해서다. 이 식이 코드의 loss_CE(이진 교차엔트로피)다.</p>
+<p><b>숫자로 보기:</b> 정답이 $y=1$ 일 때 점 하나의 손실은 $-\log p$ 다.</p>
+<div class="tw"><table>
+<tr><th>예측 $p$</th><th>0.9</th><th>0.5</th><th>0.1</th></tr>
+<tr><td>손실 $-\log p$</td><td>0.105</td><td>0.693</td><td>2.303</td></tr>
+</table></div>
+<p>틀리게 확신할수록 손실이 크게 늘어난다.</p>
+<a class="top" href="#top">맨 위로</a></section><section id="b">
+<h2 class='part'>(b) 기울기를 행렬 꼴로</h2>
+
+
+<h3 class='s'>문제</h3>
+<div class="q">
+<p class="en">(b) [30 points] Derive the gradient $\nabla_w L_{\mathcal D}(w)$ using a matrix form, i.e., $\Phi=[\phi(x_1),\dots,\phi(x_N)]^\top\in\mathbb R^{N\times D}$ and $y=[y_1,\dots,y_N]^\top\in\mathbb R^{N}$.</p>
+<p>우리말: (a)의 손실을 $w$ 로 미분하라. 답은 $\Phi$ 와 $y$ 를 쓴 행렬 식으로.</p>
+</div>
+
+<h3 class='sol'>풀이 (위에서부터 미분)</h3>
+<p>점 하나의 손실에서 출발한다. $w$ 가 들어 있는 곳은 $p_i$ 뿐이다.</p>
+$$\ell_i=-\Big[y_i\log p_i+(1-y_i)\log(1-p_i)\Big]$$
+<p><b>1단계.</b> log를 미분하고, $p_i$ 가 $w$ 의 함수이므로 끝에 $\partial p_i/\partial w$ 를 곱한다.</p>
+$$\frac{\partial \ell_i}{\partial w}=-\Big[\frac{y_i}{p_i}-\frac{1-y_i}{1-p_i}\Big]\cdot\textcolor{#c0392b}{\boxed{\frac{\partial p_i}{\partial w}}}$$
+<p><b>2단계.</b> 빨간 상자를 구한다. $z_i=w^\top\phi(x_i)$ 라 두면 $p_i=\sigma(z_i)$.</p>
+$$\textcolor{#c0392b}{\frac{\partial p_i}{\partial w}}=\textcolor{#2471a3}{\boxed{\sigma'(z_i)}}\cdot\textcolor{#1e8449}{\boxed{\frac{\partial z_i}{\partial w}}}$$
+<p>초록: $z_i=w_1\phi_1+\dots+w_D\phi_D$ 이므로 $\textcolor{#1e8449}{\partial z_i/\partial w=\phi(x_i)}$.</p>
+<p>파랑: $\sigma'(z)=\dfrac{e^{-z}}{(1+e^{-z})^2}=\dfrac{1}{1+e^{-z}}\cdot\dfrac{e^{-z}}{1+e^{-z}}=\sigma(z)(1-\sigma(z))$, 따라서 $\textcolor{#2471a3}{\sigma'(z_i)=p_i(1-p_i)}$.</p>
+<p><b>3단계.</b> 거꾸로 채워 넣고 분모를 지운다.</p>
+$$\begin{aligned}\frac{\partial \ell_i}{\partial w}&=-\Big[\frac{y_i}{p_i}-\frac{1-y_i}{1-p_i}\Big]\textcolor{#2471a3}{p_i(1-p_i)}\,\textcolor{#1e8449}{\phi(x_i)}\\&=-\big[y_i(1-p_i)-(1-y_i)p_i\big]\phi(x_i)\\&=(p_i-y_i)\,\phi(x_i)\end{aligned}$$
+<p><b>4단계.</b> $N$ 개를 더하고 행렬로 묶는다.</p>
+<div class="box">
+$$\begin{aligned}\nabla_w L_{\mathcal D}(w)&=\sum_{i=1}^{N}(p_i-y_i)\,\phi(x_i)\\&=\Phi^\top\big(\sigma(\Phi w)-y\big)\end{aligned}$$
+</div>
+
+<h3 class='s'>설명</h3>
+<p><b>왜 기울기를 구하나:</b> 손실이 가장 작은 $w$ 를 찾으려고. 기울기 반대 방향으로 조금씩 움직이면 손실이 줄어든다. (c)에서 이것을 코드로 돌린다.</p>
+<p><b>$z$ 가 나온 이유:</b> 새 변수가 아니라 $w^\top\phi(x_i)$ 에 붙인 이름이다. 시그모이드 안쪽이 길어서 연쇄법칙을 쓰기 쉽게 줄여 쓴 것이다.</p>
+<p><b>합이 왜 $\Phi^\top(\cdot)$ 가 되나:</b> $\Phi$ 의 $i$ 번째 행이 $\phi(x_i)^\top$ 이므로 $\Phi^\top$ 의 $i$ 번째 열이 $\phi(x_i)$ 다. 행렬 곱 $\Phi^\top c$ 는 열마다 $c_i$ 를 곱해 더한 것, 즉 $\sum_i c_i\phi(x_i)$ 다. 여기서 $c_i=p_i-y_i$ 이고, 이것을 모은 벡터가 $\sigma(\Phi w)-y$.</p>
+<p><b>크기 확인:</b> $(D\times N)(N\times1)=D\times1$, $w$ 와 같은 크기다.</p>
+<p><b>뜻:</b> $p_i-y_i$ 는 점마다의 오차다. 오차가 큰 점일수록 그 점의 특성 방향으로 $w$ 를 크게 고친다. 이미 맞힌 점은 오차가 0에 가까워 거의 영향이 없다.</p>
+<a class="top" href="#top">맨 위로</a></section><section id="c">
+<h2 class='part'>(c) 경사하강법 구현</h2>
+
+
+<h3 class='s'>문제</h3>
+<div class="q">
+<p class="en">For (c)–(e), use train_data.csv (60 samples) with $\phi(x)=[1,x_1,x_2]^\top$ ($D=3$). Do not use any machine learning library, and do not change learning_rate, iteration, and random_state.<br>(c) [30 points] (Python) Using the gradient derived in (b), implement the gradient descent method by filling the blanks in LogisticRegression_CE in models.py.</p>
+<p>우리말: 60개 데이터, 특성은 $[1,x_1,x_2]$. (b)의 기울기로 경사하강법을 models.py 빈칸에 채워라. sklearn 금지, 학습률과 반복 횟수는 그대로.</p>
+</div>
+
+<h3 class='sol'>풀이 (채운 빈칸)</h3>
+<div class="tw"><pre>N    = len(X_)
+grad = np.matmul(X_.T, logistic(X_, self.w) - y) / N
+self.w = self.w - self.learning_rate * grad</pre></div>
+<p class="note">제출한 코드에는 (h)용 규제 두 줄(if penalty)이 grad 와 self.w 사이에 더 있다. penalty 가 없으면 위와 같다.</p>
+
+<h3 class='s'>설명</h3>
+<p>경사하강법은 지금 위치에서 기울기 반대 방향으로 $\eta$ 만큼 움직이는 것을 반복한다.</p>
+$$w_{t+1}=w_t-\eta\,\nabla_w L(w_t)$$$$\eta=0.05,\ \text{반복 500번 (evaluation1.py)}$$
+<div class="tw"><table>
+<tr><th>코드</th><th>수식</th><th>뜻</th></tr>
+<tr><td>X_</td><td>$\Phi$</td><td>60 × 3 특성 행렬 (절편용 1 포함)</td></tr>
+<tr><td>logistic(X_, w)</td><td>$\sigma(\Phi w)$</td><td>60개 점의 예측 확률</td></tr>
+<tr><td>logistic(...) - y</td><td>$\sigma(\Phi w)-y$</td><td>점마다 오차</td></tr>
+<tr><td>np.matmul(X_.T, ...)</td><td>$\Phi^\top(\cdot)$</td><td>오차 × 특성을 모두 더함</td></tr>
+<tr><td>/ N</td><td>$\tfrac1N$</td><td>loss_CE 가 평균이라서</td></tr>
+<tr><td>self.w - lr * grad</td><td>$w-\eta\nabla L$</td><td>한 걸음 이동</td></tr>
+</table></div>
+<p><b>/N 에 대해:</b> (b)의 답은 합의 기울기다. 코드의 손실은 np.mean 을 써서 평균이므로 기울기도 $1/N$ 배가 된다. 방향은 같다.</p>
+<a class="top" href="#top">맨 위로</a></section><section id="d">
+<h2 class='part'>(d) NAGD 구현</h2>
+
+
+<h3 class='s'>문제</h3>
+<div class="q">
+<p class="en">(d) [20 points] (Python) Implement the Nesterov accelerated gradient descent (NAGD) method by filling the blanks in LogisticRegression_NAGD in models.py. Use the following update rule:</p>
+$$v_t=w_t+\frac{t-1}{t+2}(w_t-w_{t-1})$$$$w_{t+1}=v_t-\eta\,\nabla_w L_{\mathcal D}(v_t)$$
+<p>우리말: 위 갱신식대로 NAGD를 models.py 빈칸에 채워라.</p>
+</div>
+
+<h3 class='sol'>풀이 (채운 빈칸)</h3>
+<div class="tw"><pre>N      = len(X_)
+v      = self.w + (t - 1) / (t + 2) * (self.w - w_prev)   # v_t
+grad_v = np.matmul(X_.T, logistic(X_, v) - y) / N         # v_t 에서 잰 기울기
+w_prev = np.copy(self.w)                                   # w_t 저장
+self.w = v - self.learning_rate * grad_v                   # w_(t+1)</pre></div>
+
+<h3 class='s'>설명</h3>
+<p>GD에 관성을 더한 방법이다. 한 번 반복할 때 세 단계를 거친다.</p>
+<ol>
+<li><b>미끄러지기:</b> 직전에 움직인 만큼 $(w_t-w_{t-1})$ 같은 방향으로 한 번 더 가 본다. 그 지점이 $v_t$.</li>
+<li><b>그 자리에서 기울기 재기:</b> $w_t$ 가 아니라 $v_t$ 에서 잰다. 앞을 내다본다(look-ahead)고 부르는 이유다.</li>
+<li><b>한 걸음:</b> $w_{t+1}=v_t-\eta\nabla L(v_t)$.</li>
+</ol>
+<div class="tw"><table>
+<tr><th>$t$</th><th>1</th><th>2</th><th>10</th><th>100</th><th>499</th></tr>
+<tr><td>$\frac{t-1}{t+2}$</td><td>0</td><td>0.25</td><td>0.75</td><td>0.97</td><td>0.99</td></tr>
+</table></div>
+<p>처음에는 관성이 0이라 GD와 같고, 반복할수록 관성이 커진다.</p>
+<div class="tw"><table>
+<tr><th>코드</th><th>수식</th></tr>
+<tr><td>self.w - w_prev</td><td>$w_t-w_{t-1}$ (직전 이동)</td></tr>
+<tr><td>v</td><td>$v_t$</td></tr>
+<tr><td>grad_v</td><td>$\nabla L(v_t)$, (c)와 같은 식에 w 대신 v</td></tr>
+<tr><td>self.w = v - lr * grad_v</td><td>$w_{t+1}$</td></tr>
+</table></div>
+<div class="box"><p><b>순서 주의:</b> w_prev 에 지금 w 를 저장한 다음에 w 를 바꾼다. 순서를 바꾸면 w_prev 와 w 가 같아져 다음 반복의 $w_t-w_{t-1}$ 이 0이 되고, 관성이 사라져 그냥 GD가 된다. np.copy 는 같은 배열을 가리키지 않도록 복사본을 만든다.</p></div>
+<a class="top" href="#top">맨 위로</a></section><section id="e">
+<h2 class='part'>(e) GD와 NAGD 손실 곡선 비교</h2>
+
+
+<h3 class='s'>문제</h3>
+<div class="q">
+<p class="en">(e) [20 points] (Python) Run evaluation1.py and plot the loss curves of GD and NAGD. Based on the figure, compare the two methods and explain the difference.</p>
+<p>우리말: evaluation1.py를 돌려 두 방법의 손실 곡선을 그리고, 그림을 보고 비교해 차이를 설명하라.</p>
+</div>
+
+<h3 class='sol'>풀이</h3>
+<img src="img/fig_itr_vs_GD_NAGD.png" alt="fig_itr_vs_GD_NAGD.png" loading="lazy">
+<div class="tw"><table><tr><th>반복</th><th>0</th><th>10</th><th>50</th><th>100</th><th>200</th><th>499</th></tr>
+<tr><td>GD 손실</td><td>1.216</td><td>1.099</td><td>0.800</td><td>0.673</td><td>0.627</td><td>0.621</td></tr>
+<tr><td>NAGD 손실</td><td>1.216</td><td>0.986</td><td>0.626</td><td>0.622</td><td>0.621</td><td>0.621</td></tr></table></div>
+<div class="box">
+<p>1. NAGD는 약 40번 만에 최저 근처(0.62)에 닿고, GD는 300번쯤 걸린다.</p>
+<p>2. NAGD는 40~60번 근처에서 조금 넘쳤다가 돌아오는 출렁임이 있다.</p>
+<p>3. 둘 다 같은 값 0.6214로 수렴한다(학습 정확도도 둘 다 0.617). 차이는 도착 속도다.</p>
+</div>
+
+<h3 class='s'>설명</h3>
+<p><b>NAGD가 빠른 이유:</b> GD는 매번 그 자리의 기울기만큼만 움직인다. 바닥 근처로 갈수록 기울기가 작아져 걸음도 작아진다. NAGD는 직전 이동을 관성으로 더하므로, 같은 방향으로 계속 내려가는 동안 이동 거리가 쌓여 커진다.</p>
+<p><b>출렁임이 생기는 이유:</b> 관성 때문에 바닥에 도착해도 바로 멈추지 못하고 조금 지나쳤다가 돌아온다. 그래서 손실이 잠깐 올라갔다 내려온다. 공이 그릇 바닥을 지나쳤다 돌아오는 것과 같다.</p>
+<p><b>최종값이 같은 이유:</b> 로지스틱 회귀의 손실은 볼록 함수다. 볼록 함수는 골짜기가 하나라서, 내려가다 멈춘 곳이 곧 전체에서 가장 낮은 곳이다. 그래서 어떤 방법으로 내려가든 같은 최소 손실에 도착한다. 두 방법은 도착하는 속도만 다르다.</p>
+<p><b>0.62에서 더 안 내려가는 이유:</b> 특성이 $[1,x_1,x_2]$ 라 경계가 직선이다. 이 데이터는 직선으로 잘 나뉘지 않아서 손실과 정확도(0.617)에 한계가 있다. 이 한계는 (f)에서 차수 K를 올려 해결한다.</p>
+<a class="top" href="#top">맨 위로</a></section><section id="f">
+<h2 class='part'>(f) 차수 K와 과소적합, 과적합</h2>
+
+
+<h3 class='s'>문제</h3>
+<div class="q">
+<p class="en">Now, we use the polynomial feature transformation of degree $K-1$, i.e., $\phi(x)$ consists of all monomials $x_1^i x_2^j$ with $0\le i+j\le K-1$. Use train_data.csv for training and val_data.csv for validation.<br>(f) [40 points] (Python) Run evaluation2.py with K = 2, 3, 5, and 10. Report the train and validation accuracy, and plot the decision boundary for each K. Based on the results and the figures, describe them using the concept of underfitting, overfitting, and generalization.</p>
+<p>우리말: 특성을 $K-1$ 차까지의 다항식 항으로 늘린다. K = 2, 3, 5, 10으로 돌려 학습, 검증 정확도와 결정 경계를 보이고, 과소적합, 과적합, 일반화로 설명하라.</p>
+</div>
+
+<h3 class='sol'>풀이</h3>
+<div class="tw"><table><tr><th>K</th><th>최고 차수</th><th>특성 수 (절편 제외)</th><th>학습 정확도</th><th>검증 정확도</th><th>판단</th></tr>
+<tr><td>2</td><td>1</td><td>2</td><td>0.6167</td><td>0.5680</td><td>과소적합</td></tr>
+<tr class="best"><td>3</td><td>2</td><td>5</td><td>0.9000</td><td>0.8540</td><td>일반화 가장 좋음</td></tr>
+<tr><td>5</td><td>4</td><td>14</td><td>0.9167</td><td>0.8380</td><td>과적합 시작</td></tr>
+<tr><td>10</td><td>9</td><td>54</td><td>1.0000</td><td>0.7980</td><td>과적합</td></tr></table></div>
+<div class="g2">
+<img src="img/fig_decision_boundary_K2.png" alt="fig_decision_boundary_K2.png" loading="lazy"><img src="img/fig_decision_boundary_K3.png" alt="fig_decision_boundary_K3.png" loading="lazy">
+<img src="img/fig_decision_boundary_K5.png" alt="fig_decision_boundary_K5.png" loading="lazy"><img src="img/fig_decision_boundary_K10.png" alt="fig_decision_boundary_K10.png" loading="lazy">
+</div>
+<div class="box">
+<p>1. K=2 과소적합: 경계가 직선이다. 빨간 점이 가운데에 모여 있어 직선으로는 나눌 수 없다. 학습, 검증 모두 낮다.</p>
+<p>2. K=3 일반화: 타원 경계가 데이터 모양과 맞는다. 검증 정확도가 가장 높다(0.854).</p>
+<p>3. K=5: 학습 정확도는 조금 오르고 검증은 내려간다. 경계가 학습 점에 맞춰 휘기 시작한다.</p>
+<p>4. K=10 과적합: 학습 100%, 검증 0.798. 경계가 구불구불하고 오른쪽 아래에 작은 섬이 생겼다. 학습 점 60개의 잡음까지 외운 결과다.</p>
+<p>5. K가 커질수록 학습 정확도는 계속 오르지만 검증 정확도는 K=3에서 가장 높고 그 뒤로 내려간다.</p>
+</div>
+
+<h3 class='s'>설명</h3>
+<p><b>K가 하는 일:</b> 특성에 $x_1^2,\ x_1x_2,\ x_2^2,\dots$ 같은 항을 더한다. 모델은 여전히 로지스틱 회귀지만, 경계 $w^\top\phi(x)=0$ 이 $x$ 에 대한 고차 다항식이 되어 곡선이 된다.</p>
+$$\begin{aligned}K=3:\ &w_0+w_1x_1+w_2x_2\\&+w_3x_1^2+w_4x_1x_2+w_5x_2^2=0\end{aligned}$$$$(\text{타원, 쌍곡선 등 2차 곡선})$$
+<p><b>특성 수 세는 법:</b> 차수 $d$ 인 항은 $x_1^{d}, x_1^{d-1}x_2,\dots,x_2^{d}$ 로 $d+1$ 개. 1차부터 $K-1$ 차까지 더한다. K=10이면 $2+3+\dots+10=54$, 절편까지 55개의 가중치를 데이터 60개로 맞추는 셈이다.</p>
+<p><b>세 용어:</b></p>
+<div class="tw"><table>
+<tr><th>용어</th><th>뜻</th><th>숫자로 보이는 신호</th></tr>
+<tr><td>과소적합</td><td>모델이 너무 단순해 패턴을 못 잡음</td><td>학습, 검증 모두 낮음 (K=2)</td></tr>
+<tr><td>과적합</td><td>학습 데이터의 잡음까지 외움</td><td>학습은 높고 검증은 낮음, 차이가 큼 (K=10: 0.20)</td></tr>
+<tr><td>일반화</td><td>처음 보는 데이터에서도 잘 맞음</td><td>검증 정확도가 높음 (K=3)</td></tr>
+</table></div>
+<p><b>학습과 검증의 차이:</b> K=2에서 0.05, K=3에서 0.05, K=5에서 0.08, K=10에서 0.20. 이 차이가 벌어지는 것이 과적합의 신호다.</p>
+<p><b>왜 검증 데이터로 판단하나:</b> 학습 정확도는 모델이 이미 본 점에 대한 점수라 모델이 복잡할수록 대체로 오른다. 모델을 고를 때는 학습에 쓰지 않은 val_data.csv의 점수를 본다. 그래서 K=3을 고른다.</p>
+<p><b>(g), (h)로 이어지는 점:</b> K=10의 과적합을 K를 줄이지 않고 막는 방법이 규제다. 큰 가중치에 벌점을 줘서 경계를 매끈하게 만든다.</p>
+<a class="top" href="#top">맨 위로</a></section><section id="g">
+<h2 class='part'>(g) 규제 항의 기울기</h2>
+
+
+<h3 class='s'>문제</h3>
+<div class="q">
+<p class="en">Now, we add a regularization term to the negative log-likelihood to alleviate overfitting.<br>(g) [10 points] Derive the gradient of the L2-regularized loss $L_{\mathcal D}(w)+\lambda\|w\|_2^2$ and the L1-regularized loss $L_{\mathcal D}(w)+\lambda\|w\|_1$. (Hint: $\|w\|_1$ is not differentiable at 0. Use $\mathrm{sign}(w)$ as its (sub)gradient.)</p>
+<p>우리말: 과적합을 줄이려고 손실에 규제 항을 더한다. L2 규제 손실과 L1 규제 손실의 기울기를 구하라. $\|w\|_1$ 은 0에서 미분이 안 되니 $\mathrm{sign}(w)$ 를 쓴다.</p>
+</div>
+
+<h3 class='sol'>풀이</h3>
+<p><b>1단계. 합의 기울기는 기울기의 합이다.</b> 규제 손실을 $J(w)$ 라 두면</p>
+$$J(w)=L_{\mathcal D}(w)+\lambda R(w)$$$$\Rightarrow\ \nabla_w J(w)=\nabla_w L_{\mathcal D}(w)+\lambda\,\nabla_w R(w)$$
+<p>앞 항은 (b)에서 구했다: $\nabla_w L_{\mathcal D}(w)=\Phi^\top\big(\sigma(\Phi w)-y\big)$. 남은 일은 $\nabla_w R(w)$ 를 구하는 것이다.</p>
+
+<p><b>2단계. L2: $R(w)=\|w\|_2^2$.</b> 성분으로 풀어 쓴다.</p>
+$$\|w\|_2^2=\sum_{d=1}^{D}w_d^2=w_1^2+w_2^2+\dots+w_D^2$$
+<p>$k$ 번째 성분 $w_k$ 로 편미분한다. $w_k$ 가 들어 있는 항은 $w_k^2$ 하나뿐이고 나머지는 상수다.</p>
+$$\frac{\partial}{\partial w_k}\|w\|_2^2=\frac{\partial}{\partial w_k}w_k^2=2w_k$$
+<p>$k=1,\dots,D$ 를 세로로 모으면</p>
+$$\nabla_w\|w\|_2^2=\begin{bmatrix}2w_1\\ \vdots\\ 2w_D\end{bmatrix}=2w$$
+
+<p><b>3단계. L1: $R(w)=\|w\|_1$.</b> 성분으로 풀어 쓴다.</p>
+$$\|w\|_1=\sum_{d=1}^{D}|w_d|=|w_1|+|w_2|+\dots+|w_D|$$
+<p>$w_k$ 로 편미분하면 $|w_k|$ 항만 남는다. $|w_k|$ 는 부호에 따라 식이 달라서 경우를 나눈다.</p>
+<div class="tw"><table>
+<tr><th>경우</th><th>$|w_k|$</th><th>$\dfrac{\partial |w_k|}{\partial w_k}$</th></tr>
+<tr><td>$w_k&gt;0$</td><td>$w_k$</td><td>$+1$</td></tr>
+<tr><td>$w_k&lt;0$</td><td>$-w_k$</td><td>$-1$</td></tr>
+<tr><td>$w_k=0$</td><td>꺾인 점</td><td>미분 불가</td></tr>
+</table></div>
+<p>$w_k=0$ 에서는 왼쪽 기울기 $-1$, 오른쪽 기울기 $+1$ 이 달라 미분이 정의되지 않는다. 이때는 $[-1,1]$ 사이의 값을 부분기울기로 쓸 수 있고, 문제의 힌트대로 $\mathrm{sign}(0)=0$ 을 고른다. 세 경우를 합치면</p>
+$$\frac{\partial}{\partial w_k}\|w\|_1=\mathrm{sign}(w_k)=\begin{cases}+1 & w_k&gt;0\\ 0 & w_k=0\\ -1 & w_k&lt;0\end{cases}$$
+<p>$k=1,\dots,D$ 를 모으면 $\nabla_w\|w\|_1=\mathrm{sign}(w)$ (성분마다 sign 을 적용한 벡터).</p>
+
+<p><b>4단계. 1단계 식에 넣는다.</b></p>
+<div class="box">
+$$\nabla_w\big[L_{\mathcal D}(w)+\lambda\|w\|_2^2\big]=\Phi^\top\big(\sigma(\Phi w)-y\big)+2\lambda w$$
+$$\nabla_w\big[L_{\mathcal D}(w)+\lambda\|w\|_1\big]=\Phi^\top\big(\sigma(\Phi w)-y\big)+\lambda\,\mathrm{sign}(w)$$
+</div>
+
+<h3 class='s'>설명</h3>
+<p><b>규제 항이 하는 일:</b> 가중치가 클수록 손실에 벌점을 더한다. 그래서 모델은 데이터를 맞추면서도 가중치를 작게 유지하려 한다. $\lambda$ 는 벌점의 세기다.</p>
+<p><b>L2를 행렬로 빨리 구하는 법:</b> $\|w\|_2^2=w^\top w$ 이고 $\nabla_w(w^\top w)=2w$. 2단계와 같은 결과다.</p>
+<p><b>np.sign:</b> 0에서 0을 돌려준다. 3단계에서 부분기울기 0을 고른 것과 같다.</p>
+<p><b>경사하강법 한 걸음으로 바꿔 보면</b> 두 규제의 차이가 보인다. 데이터 쪽 기울기를 $g$ 라 쓰면</p>
+$$\begin{aligned}\text{L2:}\quad w\leftarrow w-\eta(g+2\lambda w)&=\underbrace{(1-2\eta\lambda)\,w}_{\text{일정 비율로 줄임}}-\eta g\end{aligned}$$
+$$\begin{aligned}\text{L1:}\quad w\leftarrow w-\eta(g+\lambda\,\mathrm{sign}(w))&=\underbrace{w-\eta\lambda\,\mathrm{sign}(w)}_{\text{일정 양을 뺌}}-\eta g\end{aligned}$$
+<p>L2는 매번 $w$ 에 1보다 조금 작은 수를 곱한다. $w$ 가 작아지면 줄어드는 양도 작아져 0에 닿기 어렵다. L1은 $w$ 크기와 상관없이 매번 같은 양 $\eta\lambda$ 를 0 쪽으로 뺀다. 작은 가중치는 금방 0 근처까지 간다. 이 차이가 (h) 결과에 그대로 나온다.</p>
+<p><b>코드:</b></p>
+<div class="tw"><pre>if self.penalty == 'l2':
+    grad = grad + 2 * self.lam * self.w
+elif self.penalty == 'l1':
+    grad = grad + self.lam * np.sign(self.w)</pre></div>
+<p class="note">코드의 grad 는 평균 손실의 기울기($\frac1N$ 배)라서, 코드의 $\lambda$ 는 평균 손실에 붙는 벌점 세기다. 식의 모양은 같다.</p>
+<a class="top" href="#top">맨 위로</a></section><section id="h">
+<h2 class='part'>(h) L1, L2 규제 비교 (K=10)</h2>
+
+
+<h3 class='s'>문제</h3>
+<div class="q">
+<p class="en">(h) [30 points] (Python) Implement the L1 and L2 regularization by filling the blanks in models.py. Then, run evaluation3.py with K = 10 and λ = 0, 0.001, 0.01, and 0.1. Report the train and validation accuracy, and plot the decision boundary for each λ and the magnitude of the learned weights for L1 and L2 regularization, respectively. Based on the results and the figures, compare the validation accuracy, the decision boundaries, and the magnitude of the learned weights, and explain the difference between L1 and L2 regularization.</p>
+<p>우리말: L1, L2 규제를 코드에 넣고 K=10, λ = 0, 0.001, 0.01, 0.1로 돌려라. 정확도, 결정 경계, 가중치 크기를 보이고, 셋을 비교해 L1과 L2의 차이를 설명하라.</p>
+</div>
+
+<h3 class='sol'>풀이</h3>
+<p>코드는 (g)의 if 두 줄이다. evaluation3.py 설정: 학습률 0.5, 반복 20000번.</p>
+<div class="tw"><table><tr><th>λ</th><th>L2 학습</th><th>L2 검증</th><th>L1 학습</th><th>L1 검증</th><th>L2 Σ|w|</th><th>L1 Σ|w|</th><th>L1 |w|&lt;0.05</th></tr>
+<tr><td>0</td><td>1.000</td><td>0.798</td><td>1.000</td><td>0.798</td><td>181.2</td><td>181.2</td><td>1 / 54</td></tr>
+<tr><td>0.001</td><td>0.917</td><td>0.818</td><td>0.917</td><td>0.842</td><td>27.8</td><td>35.5</td><td>36 / 54</td></tr>
+<tr class="best"><td>0.01</td><td>0.933</td><td>0.836</td><td>0.933</td><td>0.846</td><td>12.2</td><td>9.3</td><td>44 / 54</td></tr>
+<tr><td>0.1</td><td>0.883</td><td>0.806</td><td>0.800</td><td>0.760</td><td>4.6</td><td>2.6</td><td>43 / 54</td></tr></table></div>
+<p class="note">결정 경계: 윗줄 L2, 아랫줄 L1, 왼쪽부터 λ = 0, 0.001, 0.01, 0.1</p>
+<div class="g2"><figure><img src="img/fig_decision_boundary_l2_lam0.0.png" alt="L2 λ=0.0" loading="lazy"><figcaption>L2, λ = 0.0</figcaption></figure><figure><img src="img/fig_decision_boundary_l2_lam0.001.png" alt="L2 λ=0.001" loading="lazy"><figcaption>L2, λ = 0.001</figcaption></figure><figure><img src="img/fig_decision_boundary_l2_lam0.01.png" alt="L2 λ=0.01" loading="lazy"><figcaption>L2, λ = 0.01</figcaption></figure><figure><img src="img/fig_decision_boundary_l2_lam0.1.png" alt="L2 λ=0.1" loading="lazy"><figcaption>L2, λ = 0.1</figcaption></figure><figure><img src="img/fig_decision_boundary_l1_lam0.0.png" alt="L1 λ=0.0" loading="lazy"><figcaption>L1, λ = 0.0</figcaption></figure><figure><img src="img/fig_decision_boundary_l1_lam0.001.png" alt="L1 λ=0.001" loading="lazy"><figcaption>L1, λ = 0.001</figcaption></figure><figure><img src="img/fig_decision_boundary_l1_lam0.01.png" alt="L1 λ=0.01" loading="lazy"><figcaption>L1, λ = 0.01</figcaption></figure><figure><img src="img/fig_decision_boundary_l1_lam0.1.png" alt="L1 λ=0.1" loading="lazy"><figcaption>L1, λ = 0.1</figcaption></figure></div>
+<p class="note">가중치 크기 |w|: 윗줄 L2(초록), 아랫줄 L1(보라). 세로축 눈금이 그림마다 다르다.</p>
+<img src="img/fig_weights.png" alt="fig_weights.png" loading="lazy">
+<div class="box">
+<p>1. 검증 정확도: 규제 없음 0.798에서 λ=0.01일 때 L2 0.836, L1 0.846으로 오른다. λ=0.1은 너무 세서 다시 떨어진다(과소적합 쪽).</p>
+<p>2. 결정 경계: λ가 커질수록 구불구불한 경계와 작은 섬이 사라지고 매끈한 타원에 가까워진다.</p>
+<p>3. 가중치: 규제 없이는 |w|가 최대 11.7. L2는 모든 가중치를 고르게 줄이고 0은 거의 만들지 않는다. L1은 몇 개(주로 낮은 차수 항)만 남기고 나머지를 0 근처로 보낸다(λ=0.01에서 54개 중 44개).</p>
+<p>4. 이유: L2의 힘 $2\lambda w$ 는 $w$ 가 작아지면 같이 작아진다. L1의 힘 $\lambda\,\mathrm{sign}(w)$ 는 크기와 상관없이 일정해 작은 가중치를 0까지 민다. 그래서 L1은 특성 선택 효과가 있다.</p>
+</div>
+
+<h3 class='s'>설명</h3>
+<p><b>λ를 키우면 생기는 일:</b> 가중치가 작아지고, 경계를 크게 휘게 만들던 고차 항의 영향이 줄어든다. 그래서 경계가 매끈해진다. 너무 키우면 필요한 항까지 눌려서 (f)의 K=2처럼 단순해진다. λ=0.1인 L1이 그 예다(검증 0.760).</p>
+<p><b>λ=0.01이 가장 좋은 이유:</b> 과적합(λ=0)과 과소적합(λ=0.1) 사이에 있다. 고차 다항식(K=10)을 그대로 쓰면서도 검증 정확도가 (f)의 최고값 K=3(0.854)에 가깝게 회복된다.</p>
+<p><b>가중치 그림 읽는 법:</b> 가로축은 54개 특성의 번호다. 번호가 작을수록 낮은 차수 항이다(0~1번 1차, 2~4번 2차, 5~8번 3차, 9~13번 4차, ...). L1 λ=0.01 그림에서 0~13번에만 막대가 남은 것은 4차까지만 쓰고 5차 이상 항을 버렸다는 뜻이다.</p>
+<div class="tw"><table>
+<tr><th></th><th>L2</th><th>L1</th></tr>
+<tr><td>벌점</td><td>$\lambda\sum w_d^2$</td><td>$\lambda\sum|w_d|$</td></tr>
+<tr><td>한 걸음에서</td><td>일정 비율로 줄임</td><td>일정 양을 뺌</td></tr>
+<tr><td>결과</td><td>모두 작게, 0은 드묾</td><td>많은 수가 0 근처, 일부만 남음</td></tr>
+<tr><td>쓰임</td><td>전체를 고르게 억제</td><td>필요한 특성만 고르기</td></tr>
+</table></div>
+<p><b>λ=0.1 L1 그림에 작은 막대가 남은 이유:</b> sign 부분기울기는 0을 지나치면 부호가 바뀐다. 고정 보폭 $\eta\lambda=0.5\times0.1=0.05$ 로 움직이므로 가중치가 0을 사이에 두고 ±0.05 안에서 왔다 갔다 한다. 정확히 0을 만들려면 근접 경사법(soft-thresholding)이 필요하다. 그래서 표에서 "0"이 아니라 "|w|&lt;0.05"로 셌다.</p>
+<a class="top" href="#top">맨 위로</a></section></main>
+<footer>개인 복습용 정리</footer>
+<dialog id="lb"><img alt=""><p class="hint">바깥을 누르거나 Esc로 닫기</p></dialog>
+<script>
+const lb=document.getElementById('lb'),li=lb.querySelector('img');
+document.querySelectorAll('main img').forEach(i=>i.addEventListener('click',()=>{li.src=i.src;li.alt=i.alt;lb.showModal();history.pushState({lb:1},'');}));
+lb.addEventListener('click',()=>lb.close());
+lb.addEventListener('close',()=>{if(history.state&&history.state.lb)history.back();});
+addEventListener('popstate',()=>{if(lb.open)lb.close();});
+</script>
+</body></html>

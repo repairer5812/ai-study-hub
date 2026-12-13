@@ -10,8 +10,8 @@ import {
   increment,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-import { firebaseConfig } from "../firebase-config.js?v=669087ccae";
-import { LEADERBOARD_SUBJECTS } from "./subjects/index.js?v=669087ccae";
+import { firebaseConfig } from "../firebase-config.js?v=d8f013062a";
+import { LEADERBOARD_SUBJECTS } from "./subjects/index.js?v=d8f013062a";
 
 let _app = null;
 let _db = null;
