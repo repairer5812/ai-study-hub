@@ -10,6 +10,7 @@
 
   function assignAnswerKeys(allDetails) {
     allDetails.forEach((det, idx) => {
+      if (det.dataset.answerKey) return; // 이미 붙은 열쇠(예: note-answer-split.js의 소문항 상자)는 그대로 둔다
       let key = '';
       for (let c = det.previousElementSibling; c; c = c.previousElementSibling) {
         if ((c.tagName === 'H3' || c.tagName === 'H2') && c.id) { key = c.id; break; }

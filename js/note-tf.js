@@ -1,10 +1,10 @@
 /* 예상 문제 모아보기의 [참·거짓] 문항: 문장마다 참, 거짓 단추를 붙이고, 고르면 그 문장의 답과 해설을 보여 준다.
    페이지 HTML은 고치지 않는다. 문항은 h3(제목에 [참·거짓]) 뒤의 첫 <ol>(문장)과 details.answer 안의 <ol>(같은 순서의 답,
-   각 항목이 <strong>참.</strong> 또는 <strong>거짓.</strong>으로 시작)이다. 쓰는 곳: sl/final (exam-all-body). */
+   각 항목이 <strong>참.</strong> 또는 <strong>거짓.</strong>으로 시작)이다. 쓰는 곳: sl/final (exam-all-body, 모의고사 mock-문제-N). */
 (function () {
   'use strict';
-  var bank = document.getElementById('exam-all-body');
-  if (!bank) return;
+  var heads = document.querySelectorAll('#exam-all-body h3, h3[id^="mock-문제-"]');
+  if (!heads.length) return;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function verdictOf(li) {
@@ -88,7 +88,7 @@
     });
   }
 
-  Array.prototype.forEach.call(bank.querySelectorAll('h3'), function (h3) {
+  Array.prototype.forEach.call(heads, function (h3) {
     if (h3.textContent.indexOf('[참·거짓]') >= 0) setup(h3);
   });
 })();
