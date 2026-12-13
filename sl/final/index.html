@@ -6018,5 +6018,28 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   opens.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
 })();
 </script>
+<script>/* 호랑이 선배 질문 창(sl-slide-study.vercel.app): 화면에 보이는 노트 절을 알려 준다 */
+window.tigerView = function () {
+  var hs = document.querySelectorAll('#main-content h1[id], #main-content h2[id], #main-content h3[id]');
+  var y = window.innerHeight * 0.35, best = null;
+  for (var i = 0; i < hs.length; i++) {
+    if (!hs[i].getClientRects().length) continue;
+    if (hs[i].getBoundingClientRect().top <= y) best = hs[i]; else break;
+  }
+  if (!best) return null;
+  var id = best.id, m, pre = '';
+  if ((m = id.match(/^l(\d\d)-/))) pre = m[1] + '강';
+  else if ((m = id.match(/^exam-all-(\d\d)/))) pre = m[1] + '강';
+  else if (/^mock-/.test(id)) pre = '모의고사';
+  else if (/^ap-/.test(id)) pre = '통합 정리';
+  else if (/^ov-/.test(id)) pre = '전체 흐름';
+  var c = best.cloneNode(true);
+  Array.prototype.forEach.call(c.querySelectorAll('button, label, input, .sr-only'), function (x) { x.remove(); });
+  var t = (c.textContent || '').replace(/\s+/g, ' ').trim();
+  if (t.length > 24) t = t.slice(0, 24) + '…';
+  return { label: t.indexOf(pre) === 0 ? t : (pre ? pre + ' ' : '') + t, section: id };
+};
+</script>
+<script src="https://sl-slide-study.vercel.app/assets/tiger.js" defer></script>
 </body>
 </html>
