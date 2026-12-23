@@ -17,9 +17,9 @@
 <meta name="apple-mobile-web-app-title" content="AI Study Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/base.css?v=d8f013062a">
-<link rel="stylesheet" href="css/theme-bento.css?v=d8f013062a">
-<link rel="stylesheet" href="css/theme-dark.css?v=d8f013062a">
+<link rel="stylesheet" href="css/base.css?v=a9cd11c394">
+<link rel="stylesheet" href="css/theme-bento.css?v=a9cd11c394">
+<link rel="stylesheet" href="css/theme-dark.css?v=a9cd11c394">
 <style>
   /* ── 홈 히어로 (좌측 정렬, 절제) ── */
   .home-hero { padding:48px 0 8px; max-width:640px; }
@@ -108,6 +108,15 @@
     <!-- JS 렌더 -->
   </section>
 
+  <!-- 과목에 속하지 않는 공부. 과목 레지스트리에 넣지 않는다(시험, 랭킹이 없다). -->
+  <section class="hub-common" aria-labelledby="common-h">
+    <h2 id="common-h">과목 밖 공통 기초</h2>
+    <a class="common-row" href="basics/coding/">
+      <span class="common-text"><b>코딩 기초 다시 쌓기</b><span class="muted">리팩토링, 디자인 패턴, 시스템 설계를 8주 동안 다시 공부하는 계획</span></span>
+      <span class="common-go" aria-hidden="true">열기</span>
+    </a>
+  </section>
+
   <section style="margin-top:56px; padding:24px; border-top:1px dashed var(--c-border-soft); text-align:center;">
     <div class="muted small">
       SW AI 융합정보대학원 61기 <a href="https://repairer5812.github.io/" style="color:inherit;text-decoration:underline;">최경찬</a> · <a href="mailto:repairer5812@gmail.com" style="color:inherit;text-decoration:underline;">repairer5812@gmail.com</a><br>
@@ -119,9 +128,9 @@
 
 </div>
 
-<script type="module" src="js/theme.js?v=d8f013062a"></script>
+<script type="module" src="js/theme.js?v=a9cd11c394"></script>
 <script type="module">
-  import { getAllSubjectMetas } from "./js/subjects/index.js?v=d8f013062a";
+  import { getAllSubjectMetas } from "./js/subjects/index.js?v=a9cd11c394";
 
   const grid = document.getElementById("hub-grid");
   const metas = getAllSubjectMetas();

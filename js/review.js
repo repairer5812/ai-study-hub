@@ -3,8 +3,8 @@
 //   - 본문: 선택한 md 파일을 fetch하여 marked로 렌더 → KaTeX로 수식 렌더
 //   - 체크리스트: md의 `- [ ]` 문법을 checkbox로 렌더하고 localStorage에 진행도 저장
 
-import { getSubjectMeta } from "./subjects/index.js?v=d8f013062a";
-import { SLIDE_MAP, CURATED_SLUGS } from "./slide-map.js?v=d8f013062a";
+import { getSubjectMeta } from "./subjects/index.js?v=a9cd11c394";
+import { SLIDE_MAP, CURATED_SLUGS } from "./slide-map.js?v=a9cd11c394";
 
 const params = new URLSearchParams(location.search);
 const subjectId = params.get("s") || "ml";
@@ -33,11 +33,13 @@ if (meta.hasExam && meta.sets.length) {
 
 // ── 사이드바 렌더 ─────────────────────────────────────
 const list = document.getElementById("week-list");
-list.innerHTML = meta.noteIndex.map(n => `
+list.innerHTML = meta.noteIndex.map(n => n.href ? `
+  <li class="is-sub"><a href="${n.href}">${n.title}</a></li>
+` : `
   <li><a href="?s=${subjectId}&w=${encodeURIComponent(n.slug)}" data-slug="${n.slug}">${n.title}</a></li>
 `).join("");
 
-list.querySelectorAll("a").forEach(a => {
+list.querySelectorAll("a[data-slug]").forEach(a => {
   a.addEventListener("click", (e) => {
     e.preventDefault();
     const slug = a.dataset.slug;

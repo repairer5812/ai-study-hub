@@ -5,12 +5,12 @@
 //                      firestore.rules 의 과목 목록(ml|ds|dl|sec)과 같아야 한다. 규칙은 따로 배포한다.
 //   work: true         작업형 예상문제(work.html) 묶음을 과목 화면에 보인다.
 //   prep: { ... }      시험 준비 화면(개념 지도, 모의시험, 주제별 문제). prep.retiredSets 는 없앤 회차의 옛 링크를 넘길 곳.
-import * as mlModule from "./ml.js?v=d8f013062a";
-import * as dlModule from "./dl.js?v=d8f013062a";
-import * as dsModule from "./ds.js?v=d8f013062a";
-import * as secModule from "./sec.js?v=d8f013062a";
-import * as slModule from "./sl.js?v=d8f013062a";
-import * as tmModule from "./tm.js?v=d8f013062a";
+import * as mlModule from "./ml.js?v=a9cd11c394";
+import * as dlModule from "./dl.js?v=a9cd11c394";
+import * as dsModule from "./ds.js?v=a9cd11c394";
+import * as secModule from "./sec.js?v=a9cd11c394";
+import * as slModule from "./sl.js?v=a9cd11c394";
+import * as tmModule from "./tm.js?v=a9cd11c394";
 
 const REGISTRY = {
   sl:  slModule,

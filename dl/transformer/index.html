@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transformer 복습용 3D 설명 자료 (Attention Is All You Need, 2017)</title>
+  <meta name="description" content="Attention Is All You Need(2017)를 단어 배 예시와 3D 장면으로 처음부터 차근차근 복습하는 자료. Q, K, V, 소프트맥스, 멀티 헤드, 교차 어텐션, 학습까지.">
+  <meta name="theme-color" content="#8b1538">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #FAF7F1;
+      --card: #FFFFFF;
+      --ink: #1E232B;
+      --muted: #5A6475;
+      --line: #E2DBD0;
+      --q: #E07A2E;
+      --k: #2E6FD8;
+      --v: #2E9E5B;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.68;
+      font-size: 17px;
+    }
+    .page-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+    .hub-nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 12px; }
+    .hub-nav a { color: #8b1538; font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    .hub-nav a:hover { text-decoration: underline; }
+    header.hero {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 28px 26px;
+      margin-bottom: 32px;
+    }
+    h1, h2, h3 {
+      font-family: "Pretendard", sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      margin-bottom: 10px;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.02rem;
+    }
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .badge-q { background: var(--q); color: #fff; }
+    .badge-k { background: var(--k); color: #fff; }
+    .badge-v { background: var(--v); color: #fff; }
+    .badge-paper { background: #1E232B; color: #fff; }
+    .badge-example { background: #FFF0D9; color: #9A4D08; border: 1px solid #F3C78E; }
+
+    section.chapter {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 26px 24px;
+      margin-bottom: 30px;
+    }
+    .chapter-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+    }
+    .chapter-head h2 {
+      font-size: clamp(1.28rem, 3vw, 1.65rem);
+    }
+    .blender-banner {
+      margin: 12px 0 18px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #F4EFE6;
+    }
+    .blender-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .blender-caption {
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: #FAF7F1;
+      border-top: 1px solid var(--line);
+    }
+    .prose p {
+      margin-bottom: 10px;
+    }
+    .prose ul {
+      margin: 8px 0 14px 20px;
+    }
+    .prose li {
+      margin-bottom: 6px;
+    }
+    .math-block {
+      background: #FAF7F1;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .scene-box {
+      margin-top: 16px;
+      border: 2px solid #D8D0C2;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #F4EFE6;
+    }
+    .scene-canvas {
+      display: block;
+      width: 100%;
+      height: 420px;
+      touch-action: none;
+      cursor: grab;
+    }
+    .scene-canvas:active {
+      cursor: grabbing;
+    }
+    .scene-controls {
+      background: #FAF7F1;
+      border-top: 1px solid var(--line);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .scene-readout {
+      width: 100%;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: #2B323F;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    button, select {
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid #B8B0A2;
+      background: #FFFFFF;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    button:hover {
+      background: #F1ECE1;
+    }
+    button.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    input[type="range"] {
+      accent-color: var(--k);
+      max-width: 220px;
+      width: 100%;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+      margin: 12px 0;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    table.data-table th {
+      background: #F4EFE6;
+      font-weight: 800;
+    }
+    .summary-box {
+      background: #FFF8EB;
+      border: 2px solid var(--q);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 14px;
+      font-weight: 600;
+    }
+    @media (max-width: 600px) {
+      .page-wrap {
+        padding: 16px 10px 48px;
+      }
+      header.hero, section.chapter {
+        padding: 18px 14px;
+        border-radius: 14px;
+      }
+      .scene-canvas {
+        height: 320px;
+      }
+      .scene-controls {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <nav class="hub-nav" aria-label="위치">
+      <a href="../../subject.html?s=dl">← AI Study Hub 딥러닝</a>
+      <a href="../../review.html?s=dl&amp;w=10%EC%A3%BC%EC%B0%A8_%EC%96%B4%ED%85%90%EC%85%98%EA%B3%BC_%ED%8A%B8%EB%9E%9C%EC%8A%A4%ED%8F%AC%EB%A8%B8">10주차 노트로</a>
+    </nav>
+    <header class="hero">
+      <h1>Transformer 복습용 3D 설명 자료</h1>
+      <p class="hero-sub">논문 "Attention Is All You Need"(2017)를 처음 이해했던 대화 순서와 "배를 타고 바다로 갔다" 예시 그대로 다시 보는 3D 복습 페이지입니다. 모든 3D 장면은 마우스 드래그나 손가락 터치로 회전할 수 있습니다.</p>
+      <div class="legend-bar">
+        <span class="badge badge-q">질문(Q) #E07A2E</span>
+        <span class="badge badge-k">이름표(K) #2E6FD8</span>
+        <span class="badge badge-v">해 줄 말(V) #2E9E5B</span>
+        <span class="badge badge-paper">논문 값: 2017 원문 수치</span>
+        <span class="badge badge-example">예시 값: 설명을 위해 단순화한 수치</span>
+      </div>
+    </header>
+
+    <!-- 0절 -->
+    <section class="chapter" id="sec-0">
+      <div class="chapter-head">
+        <h2>0절. 왜 새 방법이 필요했나</h2>
+        <span class="badge badge-paper">논문 개념 비교</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>예전 번역기인 순환 신경망(RNN)은 한 단어씩 차례로 읽으며 메모 한 장을 고쳐 썼다. 한 줄로 차례대로 계산해야 해서 느리고(동시 계산 불가), 문장이 길어지면 앞 내용이 흐려진다.</li>
+          <li>새 제안: 단어를 차례로 읽지 말고, 모든 단어가 다른 모든 단어를 한 번에 직접 보게 하자.</li>
+          <li>1번째 단어와 50번째 단어가 서로 정보를 주고받을 때 거치는 단계는 순환 신경망이 49번인 반면, 이 방법은 1번이다.</li>
+        </ul>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s00"></canvas>
+        <div class="scene-controls">
+          <button type="button" id="s00-toggle">애니메이션 일시정지</button>
+          <div class="scene-readout" id="s00-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1절 -->
+    <section class="chapter" id="sec-1">
+      <div class="chapter-head">
+        <h2>1절. 단어를 숫자로 (단어 표 E)</h2>
+        <div>
+          <span class="badge badge-paper">논문 값: 512칸, 조각 약 37,000개</span>
+          <span class="badge badge-example">예시 값: 번호 4521</span>
+        </div>
+      </div>
+      <div class="blender-banner">
+        <img src="img/vocab.jpg" alt="단어 표 E에서 4521번 배 줄이 빛나는 Blender 렌더링">
+        <div class="blender-caption">Blender 렌더링 머리 그림 1: 약 37,000줄의 단어 표 E에서 4521번 "배" 줄 하나를 뽑아 올린 모습 (번호와 벡터 숫자는 예시 값)</div>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>단어장 번호(예: "배" = 4521번, 예시 값)는 단어 표 E에서 그 단어의 줄을 찾는 데만 쓴다. 번호 자체에는 뜻이 없다(4521번과 이웃한 4522번은 뜻이 무관하다).</li>
+          <li>그 줄에 적힌 숫자 512개(논문 값 <span data-tex="d_{\text{model}} = 512"></span>)가 그 단어의 벡터다. 처음에는 임의 값으로 채워져 있고, 번역을 연습하며 함께 학습된다.</li>
+          <li>학습이 끝난 뒤 "배" 줄에는 탈것, 과일, 사람의 몸 뜻이 섞인 평균 뜻이 담긴다. 지금 읽는 이 문장에서 어느 뜻인지는 아직 모른다. 그 뜻은 뒤이어 나올 어텐션이 정한다.</li>
+          <li>실제 단어장은 온전한 단어가 아니라 단어 조각 단위이며, 이 논문은 영어와 독일어 공유 조각 약 37,000개(논문 값)를 쓴다.</li>
+        </ul>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s01"></canvas>
+        <div class="scene-controls">
+          <label for="s01-select"><strong>단어장 번호 고르기 (예시 값):</strong></label>
+          <select id="s01-select">
+            <option value="4519">4519번: 밥</option>
+            <option value="4520">4520번: 배가</option>
+            <option value="4521" selected>4521번: 배</option>
+            <option value="4522">4522번: 백</option>
+            <option value="4523">4523번: 뱀</option>
+          </select>
+          <div class="scene-readout" id="s01-status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2절 -->
+    <section class="chapter" id="sec-2">
+      <div class="chapter-head">
+        <h2>2절. 자리 값 더하기 (위치 인코딩)</h2>
+        <span class="badge badge-paper">논문 공식 계산</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>모든 단어를 한 번에 다 보면 누가 앞에 있고 뒤에 있는지 순서를 모른다("dog bites man"과 "man bites dog"를 구분할 수 없다).</li>
+          <li>그래서 몇 번째 자리(<span data-tex="pos"></span>)인지 알려 주는 물결 숫자인 위치 인코딩(PE)을 만들어 단어 줄 숫자에 더한다.</li>
+          <li>앞 칸은 주기가 빠른 물결이고, 뒤 칸은 주기가 느린 물결이다. 시계의 초침, 분침, 시침을 함께 보면 정확한 시각을 알 수 있는 것과 같다.</li>
+        </ul>
+        <div class="math-block" data-tex="\text{PE}(pos, 2i) = \sin\!\left(\frac{pos}{10000^{2i/512}}\right), \quad \text{PE}(pos, 2i+1) = \cos\!\left(\frac{pos}{10000^{2i/512}}\right), \quad \text{입력} = \text{단어 줄 숫자} + \text{자리 값}" data-display="true"></div>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s02"></canvas>
+        <div class="scene-controls">
+          <label for="s02-slider"><strong>단어 자리(pos) 움직이기:</strong></label>
+          <input type="range" id="s02-slider" min="0" max="30" step="0.5" value="3">
+          <div class="scene-readout" id="s02-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3절 -->
+    <section class="chapter" id="sec-3">
+      <div class="chapter-head">
+        <h2>3절. Q, K, V 만들기 (교실 비유)</h2>
+        <span class="badge badge-example">교실 비유와 공통 규칙표</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>"배를 타고 바다로 갔다"라는 문장에서 "배"가 교실 안의 반 친구들에게 자기 뜻을 물어본다.</li>
+          <li><strong>질문(Q)</strong>: 내 뜻을 정하려면 어떤 단서가 필요한가. "배"는 아직 자기 뜻을 몰라도 "동사 쪽 단서를 찾자"는 질문은 만들 수 있다.</li>
+          <li><strong>이름표(K)</strong>: 나는 어떤 단서를 갖고 있나. <strong>해 줄 말(V)</strong>: 지목되면 넘겨줄 실제 정보. 이름표는 도서관의 책 제목(고르는 용도)이고, 해 줄 말은 책 본문(가져가는 내용)이다.</li>
+          <li>각 단어 벡터 <span data-tex="x"></span>에 규칙표를 곱해 만든다(<span data-tex="Q = x \times W_Q"></span>). 규칙표 <span data-tex="W_Q, W_K, W_V"></span>는 단어마다 따로 있지 않고 모든 단어가 같이 쓰는 하나다. 그래서 "뜻이 여럿인 명사는 동사 쪽 단서를 찾아라" 같은 일반 규칙이 된다.</li>
+        </ul>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s03"></canvas>
+        <div class="scene-controls">
+          <strong>단어 구슬 눌러 보기:</strong>
+          <button type="button" class="s03-word-btn active">배를</button>
+          <button type="button" class="s03-word-btn">타고</button>
+          <button type="button" class="s03-word-btn">바다로</button>
+          <button type="button" class="s03-word-btn">갔다</button>
+          <div class="scene-readout" id="s03-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4절 -->
+    <section class="chapter" id="sec-4">
+      <div class="chapter-head">
+        <h2>4절. 어텐션 한 줄 계산 ("배" 예시)</h2>
+        <span class="badge badge-example">예시 값: 2칸 단순화</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>설명을 위해 칸을 2개로 줄인다: 첫째 칸 = 탈것 관련, 둘째 칸 = 음식 관련. (모두 <strong>예시 값</strong>)</li>
+          <li>"배"의 질문 <span data-tex="Q = (1, 1)"></span> (탈것 단서든 음식 단서든 다 듣고 싶음).</li>
+          <li>주변 단어의 이름표 <span data-tex="K"></span>: 타고 <span data-tex="(3, 0)"></span>, 바다로 <span data-tex="(1, 0)"></span>, 갔다 <span data-tex="(0, 0)"></span>. 점수 = 같은 칸끼리 곱해 더하기 <span data-tex="\rightarrow 3, 1, 0"></span>.</li>
+          <li>소프트맥스(비율 만들기): <span data-tex="e^3 = 20.1, \; e^1 = 2.7, \; e^0 = 1.0"></span>, 합 <span data-tex="23.8 \rightarrow 84\%, 11\%, 4\%"></span>(반올림).</li>
+          <li>해 줄 말 <span data-tex="V"></span>: 타고 <span data-tex="(1, 0)"></span>, 바다로 <span data-tex="(0.5, 0)"></span>, 갔다 <span data-tex="(0, 0)"></span>. 비율대로 섞으면 탈것 칸 <span data-tex="0.84 \times 1 + 0.11 \times 0.5 + 0 = \text{약 } 0.9"></span>, 음식 칸 <span data-tex="0 \rightarrow (0.9, 0)"></span>.</li>
+          <li>이 값을 "배"에 더해 탈것 쪽으로 기운다. 아래 토글 버튼으로 "배를 깎아 먹었다"로 바꾸면 "깎아"의 이름표가 음식 칸에 커서 대칭 계산(예시 값)으로 과일 쪽으로 기운다.</li>
+          <li><em>주석: 실제로는 자기 자신("배")도 비교 대상에 들어가며, 칸 수는 64개(논문 값)이고 각 칸에 사람이 붙인 이름은 없다.</em></li>
+        </ul>
+        <div class="summary-box">한 줄 정의: 어텐션 = 섞는 비율을 입력을 보고 그때그때 정하는 가중평균.</div>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s04"></canvas>
+        <div class="scene-controls">
+          <button type="button" class="s04-step-btn active">1단계: Q와 K</button>
+          <button type="button" class="s04-step-btn">2단계: 점수(투영)</button>
+          <button type="button" class="s04-step-btn">3단계: 비율 막대</button>
+          <button type="button" class="s04-step-btn">4단계: V 합산 이동</button>
+          <button type="button" id="s04-next">다음</button>
+          <button type="button" id="s04-reset-cam">정면으로</button>
+          <button type="button" id="s04-toggle-case">문장 바꾸기: "배를 깎아 먹었다"로 전환</button>
+          <div class="scene-readout" id="s04-step-text"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5절 -->
+    <section class="chapter" id="sec-5">
+      <div class="chapter-head">
+        <h2>5절. √d_k로 나누기</h2>
+        <div>
+          <span class="badge badge-paper">논문 값: d_k = 64, √64 = 8</span>
+          <span class="badge badge-example">예시 값: 점수 (16, 8, 0)</span>
+        </div>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>실제 칸 수는 64개(논문 값 <span data-tex="d_k = 64"></span>)라 같은 칸끼리 곱해 더한 점수가 커진다.</li>
+          <li>점수 <span data-tex="(16, 8, 0)"></span>(예시 값)을 그대로 소프트맥스에 넣으면 비율이 <span data-tex="99.97\%, 0.03\%, 0\%"></span>로 한 단어에 쏠려, 시소가 바닥에 완전히 주저앉은 것처럼 학습할 때 고칠 방향이 나오지 않는다.</li>
+          <li>칸 수의 제곱근인 <span data-tex="\sqrt{64} = 8"></span>로 나누면 점수가 <span data-tex="(2, 1, 0)"></span>이 되어 비율이 <span data-tex="67\%, 24\%, 9\%"></span>로 고르게 퍼진다.</li>
+        </ul>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s05"></canvas>
+        <div class="scene-controls">
+          <button type="button" id="s05-toggle">현재: 나누기 꺼짐 (√64 = 8로 나누기 켜려면 클릭)</button>
+          <div class="scene-readout" id="s05-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6절 -->
+    <section class="chapter" id="sec-6">
+      <div class="chapter-head">
+        <h2>6절. 행렬로 보기와 문장 길이</h2>
+        <span class="badge badge-paper">논문 값: 512칸, 64칸</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>단어 <span data-tex="n"></span>개를 한 번에 묶어 행렬 곱셈으로 계산한다: <span data-tex="X(n \times 512) \times W_Q(512 \times 64) = Q(n \times 64)"></span>.</li>
+          <li>규칙표 <span data-tex="W_Q"></span>의 크기는 <span data-tex="512 \times 64"></span>로 단어 수 <span data-tex="n"></span>과 무관하다. 따라서 5단어 문장이든 50단어 문장이든 똑같은 규칙표를 쓴다.</li>
+          <li>64는 단어 수가 아니라 칸 수다. 문장 길이에 따라 크기가 바뀌는 것은 <span data-tex="n"></span>뿐이며, 단어끼리 맞대어 보는 점수표는 <span data-tex="n \times n"></span>이 된다.</li>
+          <li>짧은 문장과 긴 문장을 함께 묶어 학습할 때는 짧은 문장의 뒷부분을 빈칸 기호로 채우고 가림 처리해 계산한다.</li>
+        </ul>
+        <div class="math-block" data-tex="\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{Q K^T}{\sqrt{d_k}}\right) V \quad \Big[ Q K^T(n \times n) \;\rightarrow\; \div 8 \;\rightarrow\; \text{줄마다 소프트맥스}(n \times n) \;\rightarrow\; \times V(n \times 64) \Big]" data-display="true"></div>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s06"></canvas>
+        <div class="scene-controls">
+          <label for="s06-slider"><strong>문장 단어 수 n (4~64):</strong></label>
+          <input type="range" id="s06-slider" min="4" max="64" step="1" value="4">
+          <div class="scene-readout" id="s06-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7절 -->
+    <section class="chapter" id="sec-7">
+      <div class="chapter-head">
+        <h2>7절. 멀티 헤드</h2>
+        <span class="badge badge-paper">논문 값: 헤드 8개, 각 64칸, 합 512칸</span>
+      </div>
+      <div class="blender-banner">
+        <img src="img/multihead.jpg" alt="512칸 막대가 64칸씩 8색으로 나뉜 멀티 헤드 Blender 렌더링">
+        <div class="blender-caption">Blender 렌더링 머리 그림 3: 전체 512칸 벡터를 64칸씩 8색(8개 헤드)으로 나누어 각자 계산한 뒤 다시 512칸으로 이어 붙이는 모습</div>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>한 번만 섞으면 한 가지 관계밖에 보지 못한다. 그래서 헤드 8개(논문 값 <span data-tex="h = 8"></span>)가 각자 자기만의 규칙표로 다른 관점(동작, 장소, 서술어, 지시 대상 등)을 동시에 본다.</li>
+          <li>헤드 하나는 64칸씩 결과를 내고, 8개 결과를 옆으로 이어 붙이면 다시 512칸이 된다. 마지막으로 합치는 규칙표 <span data-tex="W_O(512 \times 512)"></span>를 곱해 정리한다.</li>
+        </ul>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s07"></canvas>
+        <div class="scene-controls">
+          <strong>헤드별 연결선 켜고 끄기 (비율은 예시 값):</strong>
+          <label class="check-pill"><input type="checkbox" class="s07-head-cb" data-head="1" checked> 헤드 1</label>
+          <label class="check-pill"><input type="checkbox" class="s07-head-cb" data-head="2" checked> 헤드 2</label>
+          <label class="check-pill"><input type="checkbox" class="s07-head-cb" data-head="3" checked> 헤드 3</label>
+          <label class="check-pill"><input type="checkbox" class="s07-head-cb" data-head="4" checked> 헤드 4</label>
+          <label class="check-pill"><input type="checkbox" class="s07-head-cb" data-head="5" checked> 헤드 5</label>
+          <label class="check-pill"><input type="checkbox" class="s07-head-cb" data-head="6" checked> 헤드 6</label>
+          <label class="check-pill"><input type="checkbox" class="s07-head-cb" data-head="7" checked> 헤드 7</label>
+          <label class="check-pill"><input type="checkbox" class="s07-head-cb" data-head="8" checked> 헤드 8</label>
+          <div class="scene-readout" id="s07-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8절 -->
+    <section class="chapter" id="sec-8">
+      <div class="chapter-head">
+        <h2>8절. 혼자 정리하고 층 쌓기</h2>
+        <div>
+          <span class="badge badge-paper">논문 값: 512 -> 2048 -> 512, 6층</span>
+          <span class="badge badge-example">예시 값: 탈것 농도 35%~98%</span>
+        </div>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>어텐션으로 친구들의 말을 섞은 뒤에는 각 단어가 자기 자리에서 혼자 뜻을 정리하는 피드포워드(FFN) 신경망을 거친다. 칸 수를 512개에서 2048개로 넓혔다가 다시 512개로 줄인다(단어마다 따로 계산).</li>
+          <li>각 단계 뒤에는 원래 입력을 더해 주고 눈금을 맞추는 잔차 연결과 정규화를 적용한다.</li>
+          <li>이 구조를 6층(논문 값 <span data-tex="N = 6"></span>) 쌓는다. 층이 오를수록 질문이 날카로워진다. 1층을 지나며 탈것 정보를 얻은 2층의 "배"는 이제 "어디로 가는 배인지"를 묻는다(아래 3D 장면의 층별 탈것 농도 35%~98%는 설명을 위한 <strong>예시 값</strong>이다).</li>
+        </ul>
+        <div class="math-block" data-tex="\text{FFN}(x) = \max(0, \; x W_1 + b_1) W_2 + b_2, \quad \text{출력} = \text{LayerNorm}(x + \text{Sublayer}(x))" data-display="true"></div>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s08"></canvas>
+        <div class="scene-controls">
+          <label for="s08-slider"><strong>층 살펴보기 (1층~6층, 탈것 농도는 예시 값):</strong></label>
+          <input type="range" id="s08-slider" min="1" max="6" step="1" value="6">
+          <div class="scene-readout" id="s08-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9절 -->
+    <section class="chapter" id="sec-9">
+      <div class="chapter-head">
+        <h2>9절. 인코더와 디코더, 어텐션 세 가지</h2>
+        <span class="badge badge-example">교차 어텐션 예시 값 포함</span>
+      </div>
+      <div class="blender-banner">
+        <img src="img/tower.jpg" alt="인코더 6층과 디코더 6층 사이 교차 어텐션 다리 Blender 렌더링">
+        <div class="blender-caption">Blender 렌더링 머리 그림 2: 인코더 6층 탑이 읽은 원문 정보(K, V)가 교차 어텐션 다리를 통해 디코더 6층 탑의 각 층으로 전달되는 구조</div>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>인코더</strong>는 원문을 한 번에 읽고, <strong>디코더</strong>는 번역문을 한 단어씩 차례로 쓴다. 그 안에서 어텐션은 세 가지 방식으로 쓰인다.</li>
+          <li><strong>셀프 어텐션(인코더)</strong>: 원문 단어끼리 서로 다 본다. 질문, 이름표, 해 줄 말을 모두 원문에서 만든다.</li>
+          <li><strong>가림 셀프 어텐션(디코더)</strong>: 지금까지 이미 쓴 번역 단어끼리만 본다. 아직 쓰지 않은 뒤 칸에는 <span data-tex="-\infty"></span>를 넣어 소프트맥스 뒤 비율이 0%가 되게 가린다.</li>
+          <li><strong>교차 어텐션(디코더)</strong>: 질문은 디코더(번역 쪽)가 내고, 이름표와 해 줄 말은 인코더가 만든 원문 벡터에서 가져온다. "다음 번역 단어를 쓰려면 원문 어디를 봐야 하나"를 찾는 단계다.</li>
+          <li>교차 어텐션 범위: 인코더에 넣은 입력 전체와 디코더가 쓰는 출력 전체 사이다. 이 논문은 문장 하나씩 번역하므로 "원문 문장과 번역 문장" 사이에서 일어나며, 문단을 넣으면 문단 전체를 본다. 함께 묶어 학습하는 다른 문장 쌍과는 섞이지 않는다.</li>
+          <li>GPT, Claude처럼 디코더만 쓰는 모델에는 교차 어텐션이 없고, 원문과 답을 한 줄로 이어 붙여 가림 셀프 어텐션 하나로 처리한다.</li>
+          <li>예시 번역: "배를 타고 바다로 갔다" <span data-tex="\rightarrow"></span> "We took a ship to the sea". 교차 어텐션 <strong>예시 값</strong>: ship<span data-tex="\rightarrow"></span>배를 90%, sea<span data-tex="\rightarrow"></span>바다로 92%, took<span data-tex="\rightarrow"></span>타고 74%, We<span data-tex="\rightarrow"></span>갔다 79%.</li>
+        </ul>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s09"></canvas>
+        <div class="scene-controls">
+          <strong>어텐션 종류 탭:</strong>
+          <button type="button" class="s09-tab-btn" data-tab="enc_self">① 셀프 어텐션 (인코더)</button>
+          <button type="button" class="s09-tab-btn" data-tab="dec_masked">② 가림 셀프 어텐션 (디코더)</button>
+          <button type="button" class="s09-tab-btn active" data-tab="cross">③ 교차 어텐션 (디코더)</button>
+          <label for="s09-word-select"><strong>디코더 생성 단어:</strong></label>
+          <select id="s09-word-select">
+            <option value="0">1번째: We (갔다 79%)</option>
+            <option value="1">2번째: took (타고 74%)</option>
+            <option value="2">3번째: a (배를 62%)</option>
+            <option value="3" selected>4번째: ship (배를 90%)</option>
+            <option value="4">5번째: to (바다로 72%)</option>
+            <option value="5">6번째: the (바다로 84%)</option>
+            <option value="6">7번째: sea (바다로 92%)</option>
+          </select>
+          <div class="scene-readout" id="s09-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10절 -->
+    <section class="chapter" id="sec-10">
+      <div class="chapter-head">
+        <h2>10절. 학습 (지도학습)</h2>
+        <div>
+          <span class="badge badge-paper">논문 값: 450만 문장 쌍, 예열 4,000걸음, 스무딩 0.1</span>
+          <span class="badge badge-example">실시간 경사하강 예시</span>
+        </div>
+      </div>
+      <div class="prose">
+        <ul>
+          <li>처음에는 단어 표와 규칙표가 전부 임의 값이라 "배"가 엉뚱하게 "갔다"를 크게 듣고 과일인 pear로 잘못 번역한다.</li>
+          <li>모델이 낸 확률을 사람 정답 번역과 비교해 손실(<span data-tex="\text{loss} = -\log(p[\text{정답}])"></span>)을 구하고, 다음번엔 덜 틀릴 방향으로 모든 표의 숫자를 조금씩 고친다(경사하강).</li>
+          <li>이 과정을 수백만 문장 쌍으로 반복한다. 이 논문은 영어와 독일어 문장 쌍 약 450만 개(논문 값)로 학습했다.</li>
+          <li>누구도 모델에게 "배라는 단어는 동사를 봐라"라고 따로 가르치지 않았다. 정답 번역을 맞히려다 보니 규칙표가 스스로 그렇게 고쳐진 것이다.</li>
+          <li>학습을 돕기 위해 학습률을 처음 4,000걸음(논문 값) 동안 서서히 올리는 예열과, 정답 확률을 1.0 대신 조금 낮춰 과신을 막는 라벨 스무딩 0.1(논문 값)을 함께 썼다.</li>
+        </ul>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s10"></canvas>
+        <div class="scene-controls">
+          <button type="button" id="s10-step">학습 한 걸음 (경사하강)</button>
+          <button type="button" id="s10-auto">자동 재생</button>
+          <button type="button" id="s10-reset">처음 임의 값으로 초기화</button>
+          <div class="scene-readout" id="s10-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11절 -->
+    <section class="chapter" id="sec-11">
+      <div class="chapter-head">
+        <h2>11절. 결과와 약점</h2>
+        <span class="badge badge-paper">논문 값: 기본 27.3(12시간) / 큰 모델 28.4(3.5일) BLEU</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>영어<span data-tex="\rightarrow"></span>독일어 번역 결과(논문 표 2 값)</strong>: <strong>GNMT+RL (단일 모델) 24.6</strong>, <strong>ConvS2S 앙상블 26.36</strong>에 비해 <strong>Transformer 기본 27.3</strong>, <strong>Transformer 큰 모델 28.4</strong> BLEU를 기록해 이전 최고 기록(앙상블 포함 26.36)보다 2점 넘게 높았다.</li>
+          <li><strong>영어<span data-tex="\rightarrow"></span>프랑스어 번역 결과(논문 표 2 값)</strong>: <strong>GNMT+RL (단일 모델) 39.92</strong>, <strong>ConvS2S 앙상블 41.29</strong>에 비해 <strong>Transformer 기본 38.1</strong>, <strong>Transformer 큰 모델 41.8</strong> BLEU를 달성했다.</li>
+          <li><strong>기본 모델과 큰 모델의 학습 시간 구분(논문 값)</strong>: 그래픽카드(P100) 8장으로 <strong>Transformer 기본 모델</strong>(영독 27.3, 영불 38.1 BLEU)은 <strong>12시간</strong> 만에 학습했고, 28.4 BLEU(영독)와 41.8 BLEU(영불)를 낸 <strong>Transformer 큰 모델</strong>은 <strong>3.5일</strong> 동안 학습했다.</li>
+          <li><strong>약점</strong>: 모든 단어를 서로 맞대어 보니 점수 칸 수가 단어 수의 제곱(<span data-tex="n^2"></span>)으로 늘어난다. 10단어면 100칸, 100단어면 1만 칸, 1,000단어면 100만 칸, 10,000단어면 1억 칸이다.</li>
+          <li>이 계산 부담을 줄이려고 이후 FlashAttention이나 일부 단어만 골라 보는 기법들이 나왔고, 입력이 아주 길어지면 처음과 끝보다 가운데 내용을 덜 활용한다는 실험 결과(2023 "Lost in the Middle")도 보고되었다.</li>
+        </ul>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s11"></canvas>
+        <div class="scene-controls">
+          <button type="button" id="s11-toggle-lang">번역 언어 전환: 영어->프랑스어 표 2 보기</button>
+          <button type="button" id="s11-toggle-scale">n² 축 전환: 선형 축으로 보기</button>
+          <div class="scene-readout" id="s11-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12절 -->
+    <section class="chapter" id="sec-12">
+      <div class="chapter-head">
+        <h2>12절. 이후 흐름과 한 문단 요약</h2>
+        <span class="badge badge-paper">연표와 기본 모델 수치 표</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>2014</strong> 어텐션 첫 등장(Bahdanau 외, 순환 신경망을 돕는 보조 장치) <span data-tex="\rightarrow"></span> <strong>2017-06</strong> Transformer(순환 신경망 없이 어텐션만으로 인코더와 디코더 구성) <span data-tex="\rightarrow"></span> <strong>2018-06</strong> GPT-1(디코더만 사용, 다음 단어 맞히기) <span data-tex="\rightarrow"></span> <strong>2018-10</strong> BERT(인코더만 사용, 가린 단어 맞히기). GPT-1과 BERT는 사람이 번역 정답을 달지 않은 일반 글로 스스로 연습하는 자기지도학습을 썼다.</li>
+        </ul>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>항목 (기본 모델 논문 값)</th>
+                <th>기호</th>
+                <th>수치</th>
+                <th>설명</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>단어 벡터 칸 수</td><td><span data-tex="d_{\text{model}}"></span></td><td>512</td><td>단어 표 한 줄의 숫자 개수이자 각 층 입출력 칸 수</td></tr>
+              <tr><td>헤드 개수</td><td><span data-tex="h"></span></td><td>8</td><td>한 층에서 동시에 보는 관점 수</td></tr>
+              <tr><td>헤드당 질문, 이름표, 해 줄 말 칸 수</td><td><span data-tex="d_k = d_v"></span></td><td>64</td><td><span data-tex="512 \div 8 = 64"></span>, 나눌 값은 <span data-tex="\sqrt{64} = 8"></span></td></tr>
+              <tr><td>피드포워드 중간 칸 수</td><td><span data-tex="d_{ff}"></span></td><td>2048</td><td>단어마다 혼자 정리할 때 넓혔다 줄이는 칸 수</td></tr>
+              <tr><td>쌓는 층 수</td><td><span data-tex="N"></span></td><td>6</td><td>인코더 6층, 디코더 6층</td></tr>
+              <tr><td>드롭아웃과 라벨 스무딩</td><td>규제 값</td><td>0.1 / 0.1</td><td>드롭아웃 0.1, 라벨 스무딩 0.1 (예열 4,000걸음)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="summary-box">
+          <strong>한 문단 요약:</strong> 단어를 숫자 목록으로 바꾸고 자리 값을 더한다. 각 단어가 공통 규칙표로 질문, 이름표, 해 줄 말을 만들고 질문과 이름표가 잘 맞는 단어의 말을 더 섞어 자기 뜻을 다듬는다. 8관점으로 동시에, 6층. 인코더가 원문을 읽고 디코더가 원문을 참고해 번역을 쓴다. 규칙표는 정답 번역과 비교하며 고쳐진다. 빠르고 먼 단어도 놓치지 않지만 길이의 제곱만큼 계산이 는다.
+        </div>
+      </div>
+      <div class="scene-box">
+        <canvas class="scene-canvas" id="canvas-s12"></canvas>
+        <div class="scene-controls">
+          <strong>연도별 구조 비교:</strong>
+          <button type="button" class="s12-year-btn">2014 Bahdanau</button>
+          <button type="button" class="s12-year-btn active">2017-06 Transformer</button>
+          <button type="button" class="s12-year-btn">2018-06 GPT-1</button>
+          <button type="button" class="s12-year-btn">2018-10 BERT</button>
+          <div class="scene-readout" id="s12-readout"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

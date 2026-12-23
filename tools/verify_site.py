@@ -1281,7 +1281,7 @@ def flow_smoke_hub(site):
 
 def flow_smoke_review(site):
     pg = site.go(site.page(), "index.html")
-    metas = pg.evaluate("async () => (await import('./js/subjects/index.js')).getAllSubjectMetas().map((m) => [m.id, m.noteIndex.map((n) => n.slug)])")
+    metas = pg.evaluate("async () => (await import('./js/subjects/index.js')).getAllSubjectMetas().map((m) => [m.id, m.noteIndex.filter((n) => n.slug).map((n) => n.slug)])")
     total = 0
     for sid, slugs in metas:
         if not slugs:

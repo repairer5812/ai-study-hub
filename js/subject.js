@@ -1,6 +1,6 @@
 // subject.js — 과목 랜딩 페이지 (복습/시험 분기 + 세트 그리드 + 주차별 확인문제)
-import { getSubjectMeta } from "./subjects/index.js?v=d8f013062a";
-import { getBest, getWeeklyBest } from "./storage.js?v=d8f013062a";
+import { getSubjectMeta } from "./subjects/index.js?v=a9cd11c394";
+import { getBest, getWeeklyBest } from "./storage.js?v=a9cd11c394";
 
 const params = new URLSearchParams(location.search);
 const subjectId = params.get("s") || "ml";
@@ -97,6 +97,12 @@ document.getElementById("link-ranking").href = `result.html?s=${subjectId}&view=
 if (meta.work) {
   const ws = document.getElementById("work-section");
   if (ws) ws.style.display = "";
+}
+
+// 심화 자료: 주차 노트에 이어 보는 따로 만든 페이지(META.extras)
+if (Array.isArray(meta.extras) && meta.extras.length) {
+  document.getElementById("extras-grid").innerHTML = meta.extras.map(scopeCard).join("");
+  document.getElementById("extras-section").style.display = "";
 }
 
 // ── 정기고사 섹션 표시 여부 ────────────────────────────

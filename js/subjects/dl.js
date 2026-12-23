@@ -316,9 +316,16 @@ export const META = {
     { slug: "8주차_LSTM_GRU", title: "8주차 — LSTM·GRU", week: 8 },
     { slug: "9주차_RNN_실습_LSTM_GRU_비교", title: "9주차 — RNN 실습 (조교 · 코드 + 슬라이드)", week: 9 },
     { slug: "10주차_어텐션과_트랜스포머", title: "10주차 — 어텐션·Transformer·BERT/GPT·ViT", week: 10 },
+    // href 가 있으면 md 노트가 아니라 따로 만든 페이지다. 바로 위 주차의 심화 자료로 들여 쓴다.
+    { href: "dl/transformer/", title: "심화: Transformer 3D로 보기 (13절)", week: 10, sub: true },
     { slug: "11주차_Vision_Transformer_ViT_실습", title: "11주차 — Vision Transformer(ViT) 실습", week: 11 },
     { slug: "예상문제_모범답안", title: "📌 예상문제·모범답안", week: 99 },
     { slug: "딥러닝_기출문제", title: "📝 기출문제 (2025)", week: 98 },
+  ],
+  // 과목 화면 맨 아래 '심화 자료' 카드
+  extras: [
+    { label: "10주차", title: "Transformer 3D로 보기", href: "dl/transformer/", meta: "13절",
+      desc: "2017년 원 논문을 단어 '배' 예시와 돌려 보는 3D 장면으로 처음부터 복습합니다" },
   ],
   weeklyExams: [
     { week: 8, slug: "8주차_LSTM_GRU_시험", title: "8주차 시험 — LSTM·GRU (객관식 20)", count: 20 },
