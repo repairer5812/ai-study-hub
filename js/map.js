@@ -6,7 +6,7 @@
 import {
   subjectId, requireMeta, loadPrep, esc, renderMd, typeset, whenMathReady,
   buildTree, pathTo, subtree, SIGNAL, sigChip, store, fillCrumb,
-} from "./prep.js?v=a9cd11c394";
+} from "./prep.js?v=898ec29e67";
 
 const meta = requireMeta();
 const app = document.getElementById("app");

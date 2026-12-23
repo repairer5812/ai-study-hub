@@ -3,6 +3,8 @@
 // 텍스트마이닝(tm.js)처럼 중간(00~04강)과 기말(05~08강) 통합 노트를 범위별로 연다.
 // 허브 카드의 두 버튼은 hubButtons, 과목 화면의 카드는 scopes 가 정한다.
 //
+// 장표와 쪽별 해설(sl/slides/)은 중간(01~04강)과 기말(05~08강) 묶음에 한 장씩 둔다. 만드는 법은 tools/sl_slides/README.md.
+//
 // 중간고사 때 만든 시험 준비 화면 세 가지는 중간고사 묶음의 카드로 남긴다.
 //   map.html       개념 지도 (00~04강 개념만 있다)
 //   paper.html     화면에서 선택하는 모의시험 (자동 채점, 계산과 서술은 자기 채점)
@@ -57,6 +59,14 @@ export const META = {
       desc: "경험적 리스크, MLE와 MAP, 정규방정식, 로지스틱 그래디언트 유도",
       href: "sl/midterm/#ap-유도-뼈대-모아보기",
       meta: "유도",
+    },
+    {
+      exam: "midterm",
+      label: "장표",
+      title: "장표와 쪽별 해설",
+      desc: "01~04강 장표를 왼쪽에, 쪽별 해설을 오른쪽에 두고 읽는 페이지",
+      href: "sl/slides/#mid",
+      meta: "01~04강",
     },
     {
       exam: "midterm",
@@ -126,9 +136,9 @@ export const META = {
       exam: "final",
       label: "장표",
       title: "장표와 쪽별 해설",
-      desc: "01~08강 장표를 왼쪽에, 쪽별 해설을 오른쪽에 두고 읽는 페이지",
-      href: "https://sl-slide-study.vercel.app/",
-      meta: "01~08강",
+      desc: "05~08강 장표를 왼쪽에, 쪽별 해설을 오른쪽에 두고 읽는 페이지",
+      href: "sl/slides/#fin",
+      meta: "05~08강",
     },
     {
       exam: "final",
@@ -140,7 +150,7 @@ export const META = {
     },
   ],
   prep: {
-    version: "a9cd11c394",
+    version: "898ec29e67",
     map: true,
     practice: true,
     hideList: true,

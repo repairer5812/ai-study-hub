@@ -1,15 +1,15 @@
 // exam.js — 시험 풀이 로직 (정기고사 + 주차별 확인문제, subject-aware)
 
-import { getSubjectModule, getSubjectMeta } from "./subjects/index.js?v=a9cd11c394";
-import { grade, scoreSet, collectWrongIds } from "./scoring.js?v=a9cd11c394";
+import { getSubjectModule, getSubjectMeta } from "./subjects/index.js?v=898ec29e67";
+import { grade, scoreSet, collectWrongIds } from "./scoring.js?v=898ec29e67";
 import {
   saveProgress, loadProgress, clearProgress,
   getWrongList, addWrong, removeWrong,
   saveWeeklyProgress, loadWeeklyProgress, clearWeeklyProgress,
   getWeeklyWrongList, addWeeklyWrong, removeWeeklyWrong
-} from "./storage.js?v=a9cd11c394";
-import { recordAttempt, fetchQuestionStats } from "./leaderboard.js?v=a9cd11c394";
-import { GRADER_BASE } from "./config.js?v=a9cd11c394";
+} from "./storage.js?v=898ec29e67";
+import { recordAttempt, fetchQuestionStats } from "./leaderboard.js?v=898ec29e67";
+import { GRADER_BASE } from "./config.js?v=898ec29e67";
 
 // ── 설정 ────────────────────────────────────────────────
 const params = new URLSearchParams(location.search);

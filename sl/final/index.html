@@ -1056,7 +1056,7 @@ h1#exam-all { scroll-margin-top: calc(var(--hub-bar-h) + 64px); }
 </table></div>
 <p><strong>시험 범위 안내.</strong> 콕스 비례 위험 모형은 시험에 내지 않고(07강 [2:58:22]), 08강은 시험과 관계없다(07강 [2:59:44]). AFT는 숙제로 내며, 전체 유도는 시험에 내지 않지만 참거짓 정도는 낼 수 있다(07강 [2:35:55] [2:36:13]). 지수 회귀의 벡터 미분은 시키지 않는다(07강 [1:58:07] [1:58:11]). 08강 녹음은 "저희 기말고사는"에서 끝나 기말고사 안내는 확인하지 못했다(08강 [1:10:36]).</p>
 <hr/>
-<header class="chapter-opener" data-chapter="05"><div class="chapter-num">LECTURE 05</div><h1 id="l05-top">05강 — 분류 모델 성능 평가 (Performance Evaluation)</h1></header>
+<header class="chapter-opener" data-chapter="05"><div class="chapter-num">LECTURE 05</div><h1 id="l05-top">05강 — 분류 모델 성능 평가 (Performance Evaluation)</h1><a class="slides-link" href="../slides/05/">05강 장표와 쪽별 해설</a></header>
 <h2 id="l05-이-강의에서-배우는-것">이 강의에서 배우는 것</h2>
 <p>이 강의는 학습을 마친 분류 모델을 평가하는 방법을 다룬다. 로지스틱 회귀(logistic regression) 같은 분류 모델은 표본마다 양성일 확률과 음성일 확률을 0과 1 사이의 값으로 낸다([00:31]). 이 예측이 좋은지를 학습에 쓰지 않은 자료에서, 목적에 맞는 지표로 잰다.</p>
 <p>지표는 두 부류다. 하나는 예측 확률을 임계값 하나로 이진 예측으로 바꾼 뒤 혼동행렬에서 계산하는 지표(정확도, 정밀도, 재현율, 특이도, F1 점수)다. 다른 하나는 임계값을 0에서 1까지 바꿔 가며 그린 곡선의 아래 면적(AUROC, AUPRC)이다([04:44] [05:32]).</p>
@@ -1603,7 +1603,7 @@ h1#exam-all { scroll-margin-top: calc(var(--hub-bar-h) + 64px); }
 
 
 <hr/>
-<header class="chapter-opener" data-chapter="06"><div class="chapter-num">LECTURE 06</div><h1 id="l06-top">06강 — 편향-분산 절충과 과적합·과소적합</h1></header>
+<header class="chapter-opener" data-chapter="06"><div class="chapter-num">LECTURE 06</div><h1 id="l06-top">06강 — 편향-분산 절충과 과적합·과소적합</h1><a class="slides-link" href="../slides/06/">06강 장표와 쪽별 해설</a></header>
 <h2 id="l06-이-강의에서-배우는-것">이 강의에서 배우는 것</h2>
 <p>06강은 학습한 모형이 처음 보는 데이터에서 왜 틀리는지, 그 오차를 어떻게 줄이는지 다룬다. 앞부분은 기대 시험 오차(expected test error)를 편향(bias), 분산(variance), 잡음(noise)으로 나누는 식을 유도한다. 뒷부분은 과소적합(underfitting)과 과적합(overfitting)을 구별하고, 정규화(regularization) 강도 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span></span></span>를 검증 세트(validation set)와 교차검증(cross-validation)으로 고르는 법, 조기 종료(early stopping), 오차 성분으로 모형을 진단하는 법을 배운다.</p>
 <p>학습 목표는 다음과 같다.</p>
@@ -2235,7 +2235,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 
 
 <hr/>
-<header class="chapter-opener" data-chapter="07"><div class="chapter-num">LECTURE 07</div><h1 id="l07-top">07강 — 생존 분석 (Survival Analysis)</h1></header>
+<header class="chapter-opener" data-chapter="07"><div class="chapter-num">LECTURE 07</div><h1 id="l07-top">07강 — 생존 분석 (Survival Analysis)</h1><a class="slides-link" href="../slides/07/">07강 장표와 쪽별 해설</a></header>
 <h2 id="l07-이-강의에서-배우는-것">이 강의에서 배우는 것</h2>
 <p>07강은 관심 사건이 일어나는지뿐 아니라 <strong>언제</strong> 일어나는지를 다루는 생존 분석(survival analysis)을 소개한다. 재입원이나 사망을 분석하면 어떤 대상은 사건 시점이 기록되지만, 어떤 대상은 마지막으로 확인한 시점까지 사건이 없었다는 사실만 남는다. 이런 대상에게는 분류나 회귀의 레이블을 붙일 수 없어서 보통 버리는데, 그러면 자료가 줄고 남은 자료의 분포가 달라진다. 강의는 이 문제에서 출발해 생존 데이터의 표기, 위험률과 생존함수의 관계, 검열을 반영한 우도를 차례로 세운다. 이어서 공변량을 넣는 비례 위험 모형(proportional hazards model)과 가속 실패 시간 모형(accelerated failure time model, AFT)을 다루고, 콕스 비례 위험 모형(Cox proportional hazards model)을 개념만 소개한다.</p>
 <p><strong>학습 목표</strong></p>
@@ -3192,7 +3192,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 
 <hr/>
-<header class="chapter-opener" data-chapter="08"><div class="chapter-num">LECTURE 08</div><h1 id="l08-top">08강 — 생성 모델 (Generative Models)</h1></header>
+<header class="chapter-opener" data-chapter="08"><div class="chapter-num">LECTURE 08</div><h1 id="l08-top">08강 — 생성 모델 (Generative Models)</h1><a class="slides-link" href="../slides/08/">08강 장표와 쪽별 해설</a></header>
 <h2 id="l08-이-강의에서-배우는-것">이 강의에서 배우는 것</h2>
 <p>이 강의는 데이터 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></span></span> 자체의 확률분포 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span></span>를 배우는 생성 모델(generative model)을 다룬다. 앞 강의들의 분류와 회귀는 입력 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></span></span>가 주어졌을 때 출력 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span></span></span>를 맞히는 문제였다. 생성 모델은 레이블 없이 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></span></span>만 보고, <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></span></span>가 어떻게 분포하는지를 배워야 새 데이터를 생성할 수 있다는 관점에서 출발한다([06:48]).</p>
 <p>앞부분은 판별 모델과 생성 모델의 차이, 히스토그램으로 분포를 추정하고 샘플링하는 방법과 그 한계, 신경망으로 <span class="math inline"><span class="math-inline"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.02778em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span></span>를 만들 때 지켜야 할 확률분포의 조건을 다룬다. 뒷부분은 자기회귀 모델(autoregressive model)과 확산 모델(diffusion model)을 간단히 소개한다([36:46]).</p>
@@ -6024,7 +6024,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <script src="../../js/note-tf.js"></script>
 <script src="../../js/sl-final-blanks.js"></script>
 <script src="../../js/note-blanks.js"></script>
-<script>/* 호랑이 선배 질문 창(sl-slide-study.vercel.app): 화면에 보이는 노트 절을 알려 준다 */
+<script>/* 호랑이 선배 질문 창(../slides/assets/tiger.js): 화면에 보이는 노트 절을 알려 준다 */
 window.tigerView = function () {
   var hs = document.querySelectorAll('#main-content h1[id], #main-content h2[id], #main-content h3[id]');
   var y = window.innerHeight * 0.35, best = null;
@@ -6046,6 +6046,6 @@ window.tigerView = function () {
   return { label: t.indexOf(pre) === 0 ? t : (pre ? pre + ' ' : '') + t, section: id };
 };
 </script>
-<script src="https://sl-slide-study.vercel.app/assets/tiger.js" defer></script>
+<script src="../slides/assets/tiger.js" defer></script>
 </body>
 </html>
